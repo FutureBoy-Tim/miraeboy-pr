@@ -1,0 +1,338 @@
+/* =========================================================================
+   미래소년 AI 앰배서더 — 위젯 스타일
+   페이지 톤(#0B1120 · #151F32 · 시안 #38BDF8)에 맞춘 독립 모듈
+   ========================================================================= */
+
+.amb{
+  --amb-bg:#0f1a2b;
+  --amb-card:#162234;
+  --amb-line:#26344f;
+  --amb-line-soft:#1d2942;
+  --amb-head:#F8FAFC;
+  --amb-body:#CBD5E1;
+  --amb-muted:#8a9ab2;
+  --amb-cyan:#38BDF8;
+  --amb-amber:#F59E0B;
+  --amb-green:#34d399;
+}
+
+.amb-sr{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
+/* ---------- 런처 ---------- */
+.amb-launcher{
+  position:fixed;
+  right:22px;
+  bottom:22px;
+  z-index:90;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 18px 11px 12px;
+  border-radius:999px;
+  border:1px solid #2b3b5a;
+  background:rgba(21,31,50,.96);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  color:var(--amb-head);
+  font-family:inherit;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:-0.02em;
+  line-height:1.15;
+  cursor:pointer;
+  box-shadow:0 14px 34px -14px rgba(0,0,0,.8),0 0 0 1px rgba(56,189,248,.06);
+  transition:border-color .16s ease,transform .16s ease,background-color .16s ease;
+}
+.amb-launcher:hover{border-color:#3f6f9c;background:#18263c;transform:translateY(-1px)}
+.amb-launcher:active{transform:translateY(0)}
+.amb-launcher-icon{
+  display:inline-grid;
+  place-items:center;
+  width:34px;height:34px;
+  flex:0 0 auto;
+  border-radius:50%;
+  background:rgba(56,189,248,.14);
+  border:1px solid rgba(56,189,248,.32);
+  color:var(--amb-cyan);
+}
+.amb-launcher-text{display:flex;flex-direction:column;gap:2px;text-align:left;white-space:nowrap}
+.amb-launcher-sub{font-size:10.5px;font-weight:500;color:var(--amb-muted);letter-spacing:0}
+.amb-launcher.is-open{border-color:rgba(56,189,248,.55)}
+
+.amb-launcher-compact{
+  padding:0;
+  width:58px;height:58px;
+  justify-content:center;
+  border-radius:50%;
+}
+.amb-launcher-compact .amb-launcher-text{display:none}
+.amb-launcher-compact .amb-launcher-icon{
+  width:100%;height:100%;
+  background:transparent;
+  border:0;
+}
+
+/* ---------- 패널 ---------- */
+.amb-panel{
+  position:fixed;
+  right:22px;
+  bottom:92px;
+  z-index:95;
+  display:flex;
+  flex-direction:column;
+  width:382px;
+  max-width:calc(100vw - 32px);
+  max-height:min(620px,calc(100vh - 128px));
+  background:var(--amb-bg);
+  border:1px solid var(--amb-line);
+  border-radius:18px;
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.85);
+  overflow:hidden;
+  font-family:inherit;
+  color:var(--amb-body);
+  animation:amb-rise .18s ease-out;
+}
+.amb-panel[hidden]{display:none}
+.amb-panel:focus{outline:none}
+
+@keyframes amb-rise{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* 머리 */
+.amb-head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:13px 12px 12px 14px;
+  border-bottom:1px solid var(--amb-line-soft);
+  background:linear-gradient(180deg,rgba(56,189,248,.07),transparent);
+}
+.amb-avatar{
+  display:inline-grid;
+  place-items:center;
+  width:36px;height:36px;
+  flex:0 0 auto;
+  border-radius:12px;
+  background:linear-gradient(150deg,#1d3a5c,#0f2237);
+  border:1px solid rgba(56,189,248,.4);
+  color:var(--amb-cyan);
+  font-size:15px;
+  font-weight:800;
+}
+.amb-head-text{flex:1 1 auto;min-width:0}
+.amb-title{
+  margin:0;
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--amb-head);
+  letter-spacing:-0.02em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.amb-sub{
+  margin:1px 0 0;
+  font-size:11px;
+  color:var(--amb-muted);
+  letter-spacing:-0.01em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.amb-badge{
+  flex:0 0 auto;
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:0;
+  padding:4px 8px;
+  border-radius:999px;
+  color:var(--amb-amber);
+  background:rgba(245,158,11,.1);
+  border:1px solid rgba(245,158,11,.34);
+  white-space:nowrap;
+}
+.amb-badge[data-mode="server"]{
+  color:var(--amb-green);
+  background:rgba(52,211,153,.1);
+  border-color:rgba(52,211,153,.4);
+}
+.amb-close{
+  flex:0 0 auto;
+  width:28px;height:28px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--amb-muted);
+  font-size:22px;
+  line-height:1;
+  cursor:pointer;
+  padding:0 0 3px;
+}
+.amb-close:hover{background:rgba(255,255,255,.06);color:var(--amb-head)}
+
+/* 시연 고지 */
+.amb-notice{
+  margin:0;
+  padding:7px 14px;
+  font-size:10.5px;
+  letter-spacing:-0.01em;
+  color:#a9b6c9;
+  background:rgba(245,158,11,.055);
+  border-bottom:1px solid var(--amb-line-soft);
+}
+
+/* 대화 */
+.amb-body{
+  flex:1 1 auto;
+  min-height:120px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  padding:14px;
+  scrollbar-width:thin;
+  scrollbar-color:#33445f transparent;
+}
+.amb-body::-webkit-scrollbar{width:6px}
+.amb-body::-webkit-scrollbar-thumb{background:#33445f;border-radius:99px}
+
+.amb-msg{display:flex;flex-direction:column;max-width:100%}
+.amb-msg-bot{align-items:flex-start;align-self:flex-start}
+.amb-msg-user{align-items:flex-end;align-self:flex-end;max-width:88%}
+
+.amb-bubble{
+  max-width:100%;
+  padding:10px 13px;
+  font-size:13.5px;
+  line-height:1.66;
+  letter-spacing:-0.012em;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  border-radius:14px;
+}
+.amb-msg-bot .amb-bubble{
+  background:var(--amb-card);
+  border:1px solid var(--amb-line);
+  color:var(--amb-body);
+  border-bottom-left-radius:5px;
+}
+.amb-msg-user .amb-bubble{
+  background:var(--amb-cyan);
+  color:#061423;
+  font-weight:600;
+  border:none;
+  border-bottom-right-radius:5px;
+}
+.amb-link{
+  margin-top:6px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--amb-cyan);
+  text-decoration:none;
+  border-bottom:1px solid rgba(56,189,248,.4);
+  padding-bottom:1px;
+}
+.amb-link:hover{text-decoration:none;border-bottom-color:var(--amb-cyan)}
+
+/* 타이핑 표시 */
+.amb-typing .amb-bubble{display:flex;gap:4px;align-items:center;padding:13px}
+.amb-dot{
+  width:5px;height:5px;
+  border-radius:50%;
+  background:#7f92ad;
+  animation:amb-blink 1.05s infinite ease-in-out;
+}
+.amb-dot:nth-child(2){animation-delay:.15s}
+.amb-dot:nth-child(3){animation-delay:.3s}
+@keyframes amb-blink{
+  0%,80%,100%{opacity:.25;transform:translateY(0)}
+  40%{opacity:1;transform:translateY(-2px)}
+}
+
+/* 빠른 질문 */
+.amb-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  padding:0 12px 10px;
+}
+.amb-chip{
+  font-family:inherit;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  padding:6px 10px;
+  border-radius:999px;
+  border:1px solid #2b3a56;
+  background:rgba(255,255,255,.02);
+  color:#b6c4d8;
+  cursor:pointer;
+  transition:border-color .15s ease,color .15s ease,background-color .15s ease;
+}
+.amb-chip:hover{border-color:rgba(56,189,248,.6);color:var(--amb-cyan);background:rgba(56,189,248,.06)}
+
+/* 입력 */
+.amb-form{
+  display:flex;
+  gap:8px;
+  padding:10px 12px 12px;
+  border-top:1px solid var(--amb-line-soft);
+  background:#0c1626;
+}
+.amb-input{
+  flex:1 1 auto;
+  min-width:0;
+  padding:10px 12px;
+  font-family:inherit;
+  font-size:13.5px;
+  color:var(--amb-head);
+  background:#131f31;
+  border:1px solid #26344f;
+  border-radius:10px;
+  outline:none;
+  letter-spacing:-0.01em;
+}
+.amb-input::placeholder{color:#6d7f99}
+.amb-input:focus{border-color:rgba(56,189,248,.7);box-shadow:0 0 0 3px rgba(56,189,248,.12)}
+.amb-send{
+  flex:0 0 auto;
+  width:40px;height:40px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:10px;
+  background:var(--amb-cyan);
+  color:#04121f;
+  cursor:pointer;
+  transition:background-color .15s ease;
+}
+.amb-send:hover{background:#5fcafb}
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width:520px){
+  .amb-launcher{right:14px;bottom:14px}
+  .amb-panel{
+    left:10px;
+    right:10px;
+    bottom:82px;
+    width:auto;
+    max-width:none;
+    max-height:calc(100vh - 104px);
+    border-radius:16px;
+  }
+  .amb-body{min-height:100px;padding:12px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .amb-panel{animation:none}
+  .amb-dot{animation:none;opacity:.6}
+  .amb-launcher{transition:none}
+}
