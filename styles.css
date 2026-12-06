@@ -426,6 +426,56 @@ code{
   color:var(--muted);
 }
 
+/* ---------- 결과물 갤러리 ---------- */
+.results{
+  list-style:none;
+  margin:0;padding:0;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(296px,1fr));
+  gap:18px;
+}
+.result{
+  display:flex;
+  flex-direction:column;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  overflow:hidden;
+}
+.result img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:3 / 2;
+  object-fit:cover;
+  object-position:top center;
+  background:#0d1524;
+  border-bottom:1px solid var(--line-soft);
+}
+.result-body{padding:20px 22px 22px;flex:1 1 auto}
+.result-kicker{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.12em;
+  color:var(--amber);
+  margin-bottom:9px;
+}
+.result h3{
+  font-size:1.03rem;
+  line-height:1.45;
+  margin-bottom:8px;
+}
+.result-body > p:not(.result-kicker){
+  font-size:13px;
+  line-height:1.68;
+  color:var(--muted);
+}
+.results-note{
+  margin-top:22px;
+  font-size:13px;
+  color:var(--muted);
+}
+
 /* ---------- 미래소년 소개 ---------- */
 .lede{
   font-size:clamp(1rem,1.3vw,1.08rem);
