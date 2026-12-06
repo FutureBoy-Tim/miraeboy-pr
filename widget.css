@@ -233,7 +233,7 @@
 }
 .amb-close:hover{background:rgba(255,255,255,.06);color:var(--amb-head)}
 
-/* 시연·모드 안내 */
+/* 답변 모드 안내 */
 .amb-notice{
   margin:0;
   padding:7px 14px;
