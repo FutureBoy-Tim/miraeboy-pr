@@ -426,98 +426,95 @@ code{
   color:var(--muted);
 }
 
-/* ---------- 증거(3층) ---------- */
+/* ---------- 미래소년 소개 ---------- */
 .lede{
-  font-size:clamp(1rem,1.3vw,1.1rem);
+  font-size:clamp(1rem,1.3vw,1.08rem);
   color:var(--body);
-  margin:-24px 0 40px;
+  max-width:32em;
 }
-.layers{
+.pillars{
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:16px;
+  grid-template-columns:repeat(auto-fit,minmax(258px,1fr));
+  gap:18px;
 }
-.layer{
-  background:var(--card-2);
+.pillar{
+  position:relative;
+  background:var(--card);
   border:1px solid var(--line);
   border-radius:var(--radius);
-  padding:26px 24px 24px;
+  padding:30px 28px 28px;
+  overflow:hidden;
 }
-.layer-num{
-  display:inline-grid;
-  place-items:center;
-  width:32px;height:32px;
-  border-radius:10px;
-  background:rgba(56,189,248,.12);
-  border:1px solid rgba(56,189,248,.3);
-  color:var(--cyan);
-  font-size:14px;
-  font-weight:800;
-  margin-bottom:16px;
+.pillar::before{
+  content:"";
+  position:absolute;
+  left:0;top:0;bottom:0;
+  width:3px;
+  background:linear-gradient(180deg,var(--cyan),rgba(56,189,248,0));
 }
-.layer h3{font-size:1.1rem;margin-bottom:10px}
-.layer p{font-size:13.5px;line-height:1.68;color:var(--muted)}
-.layer-cta{
-  margin-top:14px;
-  background:none;
-  border:0;
-  padding:0;
-  font-family:inherit;
-  font-size:13.5px;
+.pillar-key{
+  font-size:11.5px;
   font-weight:700;
-  color:var(--cyan);
-  cursor:pointer;
+  letter-spacing:.14em;
+  color:var(--amber);
+  margin-bottom:14px;
 }
-.band-line{
-  margin-top:26px;
-  padding:22px 26px;
-  border:1px solid var(--line);
-  border-radius:16px;
-  background:linear-gradient(90deg,rgba(56,189,248,.09),rgba(21,31,50,.35));
-  color:var(--head);
-  font-size:15px;
-  font-weight:700;
-  letter-spacing:-0.02em;
-  line-height:1.6;
-}
+.pillar h3{font-size:1.1rem;line-height:1.45;margin-bottom:10px}
+.pillar > p:not(.pillar-key){font-size:14px;line-height:1.72;color:var(--body)}
 
-/* ---------- 만든 방식 ---------- */
-.how{
+/* ---------- 이런 분들 ---------- */
+.audience{
   list-style:none;
   margin:0;padding:0;
-  border-top:1px solid var(--line-soft);
-}
-.how-row{
   display:grid;
-  grid-template-columns:112px 1fr;
-  gap:8px 20px;
-  padding:24px 0;
-  border-bottom:1px solid var(--line-soft);
-  align-items:baseline;
+  grid-template-columns:repeat(auto-fit,minmax(252px,1fr));
+  gap:16px;
 }
-.how-key{
-  grid-row:span 2;
-  font-size:12.5px;
-  font-weight:700;
-  letter-spacing:.04em;
-  color:var(--muted);
+.aud{
+  background:var(--card-2);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:26px 24px 24px;
 }
-.how-key-cyan{color:var(--cyan)}
-.how-key-amber{color:var(--amber)}
-.how-main{
-  font-size:16px;
+.aud h3{font-size:1.05rem;margin-bottom:9px}
+.aud p{font-size:13.5px;line-height:1.72;color:var(--muted)}
+
+/* ---------- 가르치는 일 ---------- */
+.teaching{
+  display:grid;
+  grid-template-columns:1.02fr .98fr;
+  gap:52px;
+  align-items:start;
+}
+.teaching .section-title{margin-bottom:16px}
+.teach-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-soft)}
+.teach-list li{padding:20px 0;border-bottom:1px solid var(--line-soft)}
+.teach-where{
+  font-size:14.5px;
   font-weight:700;
   color:var(--head);
   letter-spacing:-0.02em;
-  line-height:1.55;
+  margin-bottom:5px;
+  line-height:1.5;
 }
-.how-sub{font-size:13.5px;color:var(--muted);line-height:1.7}
-.how-line{
-  margin-top:30px;
-  font-size:15px;
-  color:var(--body);
+.teach-what{font-size:13.5px;line-height:1.7;color:var(--muted)}
+
+/* ---------- 마지막 CTA ---------- */
+.cta-section{padding:78px 0 92px}
+.cta-band{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:28px;
+  flex-wrap:wrap;
+  background:linear-gradient(120deg,rgba(56,189,248,.1),rgba(21,31,50,.55));
+  border:1px solid #2a3f60;
+  border-radius:22px;
+  padding:44px 44px;
 }
-.how-line b{color:var(--head)}
+.cta-title{font-size:clamp(1.55rem,2.6vw,2.1rem);margin-bottom:10px}
+.cta-sub{font-size:15px;line-height:1.65;color:var(--body)}
+.cta-btn{flex:0 0 auto}
 
 /* ---------- 푸터 ---------- */
 .footer{
@@ -562,8 +559,7 @@ code{
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stat:last-child{grid-column:1 / -1}
   .works{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .layers{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .layer:last-child{grid-column:1 / -1}
+  .teaching{grid-template-columns:1fr;gap:30px}
 }
 
 @media (max-width:720px){
@@ -586,11 +582,9 @@ code{
   .path{grid-template-columns:1fr;gap:10px}
   .step{padding:22px 20px}
   .works{grid-template-columns:1fr}
-  .layers{grid-template-columns:1fr}
-  .layer:last-child{grid-column:auto}
-  .how-row{grid-template-columns:1fr;gap:6px;padding:20px 0}
-  .how-key{grid-row:auto}
-  .band-line{padding:18px 20px;font-size:14px}
+  .teaching{grid-template-columns:1fr}
+  .cta-band{padding:30px 24px;flex-direction:column;align-items:stretch;gap:20px}
+  .cta-btn{width:100%}
   .footer-in{align-items:flex-start;flex-direction:column}
   .br-wide{display:none}
 }

@@ -151,15 +151,71 @@
   letter-spacing:0;
   padding:4px 8px;
   border-radius:999px;
-  color:var(--amb-amber);
-  background:rgba(245,158,11,.1);
-  border:1px solid rgba(245,158,11,.34);
+  color:#a7b6ca;
+  background:rgba(148,163,184,.1);
+  border:1px solid rgba(148,163,184,.26);
   white-space:nowrap;
 }
-.amb-badge[data-mode="server"]{
+.amb-badge[data-mode="ai"]{
   color:var(--amb-green);
   background:rgba(52,211,153,.1);
   border-color:rgba(52,211,153,.4);
+}
+.amb-gear{
+  flex:0 0 auto;
+  width:28px;height:28px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--amb-muted);
+  cursor:pointer;
+  padding:0;
+}
+.amb-gear:hover{background:rgba(255,255,255,.06);color:var(--amb-head)}
+.amb-gear.is-active{background:rgba(56,189,248,.14);color:var(--amb-cyan)}
+
+/* 설정(내 키) */
+.amb-settings{
+  padding:12px 14px 14px;
+  border-bottom:1px solid var(--amb-line-soft);
+  background:#0c1626;
+}
+.amb-settings[hidden]{display:none}
+.amb-set-lead{margin:0 0 10px;font-size:11.5px;line-height:1.6;color:#a7b6ca;letter-spacing:-0.01em}
+.amb-set-label{display:block;margin-bottom:6px;font-size:11px;font-weight:700;color:var(--amb-cyan);letter-spacing:-0.01em}
+.amb-set-row{display:flex;gap:6px}
+.amb-key{
+  flex:1 1 auto;min-width:0;
+  padding:8px 10px;
+  font-family:inherit;font-size:12.5px;
+  color:var(--amb-head);
+  background:#131f31;
+  border:1px solid #26344f;
+  border-radius:8px;
+  outline:none;
+}
+.amb-key::placeholder{color:#6d7f99}
+.amb-key:focus{border-color:rgba(56,189,248,.7);box-shadow:0 0 0 3px rgba(56,189,248,.12)}
+.amb-key-save{
+  flex:0 0 auto;
+  padding:0 12px;
+  border:0;border-radius:8px;
+  background:var(--amb-cyan);color:#04121f;
+  font-family:inherit;font-size:12px;font-weight:700;
+  cursor:pointer;
+}
+.amb-key-save:hover{background:#5fcafb}
+.amb-set-state{margin:8px 0 0;font-size:11px;color:#8ea1ba;line-height:1.5}
+.amb-set-hint{margin:6px 0 0;font-size:10.5px;line-height:1.65;color:#6f819a;letter-spacing:-0.01em}
+.amb-set-clear{
+  margin-top:8px;padding:0;
+  background:none;border:0;
+  font-family:inherit;font-size:11px;
+  color:var(--amb-amber);
+  text-decoration:underline;
+  cursor:pointer;
 }
 .amb-close{
   flex:0 0 auto;
@@ -177,15 +233,24 @@
 }
 .amb-close:hover{background:rgba(255,255,255,.06);color:var(--amb-head)}
 
-/* 시연 고지 */
+/* 시연·모드 안내 */
 .amb-notice{
   margin:0;
   padding:7px 14px;
   font-size:10.5px;
   letter-spacing:-0.01em;
   color:#a9b6c9;
-  background:rgba(245,158,11,.055);
+  background:rgba(56,189,248,.055);
   border-bottom:1px solid var(--amb-line-soft);
+}
+
+.amb-note{
+  margin:0;
+  padding:2px 4px 0;
+  font-size:11px;
+  line-height:1.55;
+  color:#8b9ab1;
+  letter-spacing:-0.01em;
 }
 
 /* 대화 */
