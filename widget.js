@@ -28,7 +28,7 @@
   var GEMINI_MODEL = 'gemini-2.5-flash';
   var GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent';
   var KEY_STORE = 'miraeboy_amb_gemini_key';
-  var CHIPS = ['무엇을 하시나요?', '경력이 어떻게 되나요?', '어떤 도구를 만드셨나요?', '수업·강의 문의'];
+  var CHIPS = ['무엇을 하시나요?', '경력이 어떻게 되나요?', '어떤 결과물이 있나요?', '강의·교육 문의'];
   var GREETING = '안녕하세요. 미래소년 AI 마케팅 연구소 이형진 대표의 AI 앰배서더입니다.\n' +
                  '이 페이지에 정리된 내용만으로 답합니다. 궁금한 것을 눌러 보세요.';
   var UNKNOWN = {
@@ -117,7 +117,7 @@
         '<button type="button" class="amb-gear" id="amb-gear" aria-label="앰배서더 설정" aria-expanded="false" aria-controls="amb-settings">' + ICON_GEAR + '</button>' +
         '<button type="button" class="amb-close" id="amb-close" aria-label="앰배서더 닫기">&times;</button>' +
       '</header>' +
-      '<p class="amb-notice">이 페이지의 지식베이스(kb)에 있는 내용만 답합니다</p>' +
+      '<p class="amb-notice">이 페이지에 정리된 내용만 답합니다</p>' +
       '<div class="amb-settings" id="amb-settings" hidden>' +
         '<p class="amb-set-lead">서버에 Gemini 키가 연결되면 실제 AI가 답합니다. 아직 연결 전이라면 내 키로 체험할 수 있습니다.</p>' +
         '<label class="amb-set-label" for="amb-key">내 키로 체험(이 브라우저에만)</label>' +
