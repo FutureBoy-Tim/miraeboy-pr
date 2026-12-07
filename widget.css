@@ -1,19 +1,21 @@
 /* =========================================================================
    미래소년 AI 앰배서더 — 위젯 스타일
-   페이지 톤(#0B1120 · #151F32 · 시안 #38BDF8)에 맞춘 독립 모듈
+   페이지 톤(포슬린 #FAF7F2 · 에스프레소 #1A1817 · 샴페인 로즈 #B87A68)에 맞춘 독립 모듈
    ========================================================================= */
 
 .amb{
-  --amb-bg:#0f1a2b;
-  --amb-card:#162234;
-  --amb-line:#26344f;
-  --amb-line-soft:#1d2942;
-  --amb-head:#F8FAFC;
-  --amb-body:#CBD5E1;
-  --amb-muted:#8a9ab2;
-  --amb-cyan:#38BDF8;
-  --amb-amber:#F59E0B;
-  --amb-green:#34d399;
+  --amb-bg:#FFFDFB;
+  --amb-card:#FAF7F2;
+  --amb-line:#E8E1D9;
+  --amb-line-soft:#EFE8E0;
+  --amb-head:#1A1817;
+  --amb-body:#3E3936;
+  --amb-muted:#8A7E77;
+  --amb-rose:#B87A68;
+  --amb-rose-deep:#9A5F4E;
+  --amb-rose-wash:#F7EBE5;
+  --amb-champagne:#E3C3A8;
+  --amb-sage:#6F7F68;
 }
 
 .amb-sr{
@@ -29,38 +31,44 @@
   z-index:90;
   display:flex;
   align-items:center;
-  gap:10px;
-  padding:11px 18px 11px 12px;
+  gap:11px;
+  padding:10px 20px 10px 10px;
   border-radius:999px;
-  border:1px solid #2b3b5a;
-  background:rgba(21,31,50,.96);
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--amb-line);
+  background:rgba(255,253,251,.96);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
   color:var(--amb-head);
   font-family:inherit;
-  font-size:14px;
-  font-weight:700;
-  letter-spacing:-0.02em;
+  font-size:13.5px;
+  font-weight:600;
+  letter-spacing:-0.015em;
   line-height:1.15;
   cursor:pointer;
-  box-shadow:0 14px 34px -14px rgba(0,0,0,.8),0 0 0 1px rgba(56,189,248,.06);
-  transition:border-color .16s ease,transform .16s ease,background-color .16s ease;
+  box-shadow:
+    0 18px 40px -22px rgba(92,58,47,.55),
+    0 1px 0 rgba(255,255,255,.9) inset;
+  transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease;
 }
-.amb-launcher:hover{border-color:#3f6f9c;background:#18263c;transform:translateY(-1px)}
+.amb-launcher:hover{
+  border-color:var(--amb-rose);
+  transform:translateY(-1px);
+  box-shadow:0 22px 44px -22px rgba(92,58,47,.6),0 1px 0 rgba(255,255,255,.9) inset;
+}
 .amb-launcher:active{transform:translateY(0)}
 .amb-launcher-icon{
   display:inline-grid;
   place-items:center;
-  width:34px;height:34px;
+  width:36px;height:36px;
   flex:0 0 auto;
   border-radius:50%;
-  background:rgba(56,189,248,.14);
-  border:1px solid rgba(56,189,248,.32);
-  color:var(--amb-cyan);
+  background:linear-gradient(150deg,#F7E9E2,#EFD9CF);
+  border:1px solid rgba(184,122,104,.32);
+  color:var(--amb-rose-deep);
 }
-.amb-launcher-text{display:flex;flex-direction:column;gap:2px;text-align:left;white-space:nowrap}
-.amb-launcher-sub{font-size:10.5px;font-weight:500;color:var(--amb-muted);letter-spacing:0}
-.amb-launcher.is-open{border-color:rgba(56,189,248,.55)}
+.amb-launcher-text{display:flex;flex-direction:column;gap:3px;text-align:left;white-space:nowrap}
+.amb-launcher-sub{font-size:10px;font-weight:500;color:var(--amb-muted);letter-spacing:.02em}
+.amb-launcher.is-open{border-color:rgba(154,95,78,.55)}
 
 .amb-launcher-compact{
   padding:0;
@@ -83,17 +91,19 @@
   z-index:95;
   display:flex;
   flex-direction:column;
-  width:382px;
+  width:386px;
   max-width:calc(100vw - 32px);
-  max-height:min(620px,calc(100vh - 128px));
+  max-height:min(612px,calc(100vh - 132px));
   background:var(--amb-bg);
   border:1px solid var(--amb-line);
   border-radius:18px;
-  box-shadow:0 30px 70px -24px rgba(0,0,0,.85);
+  box-shadow:
+    0 36px 70px -30px rgba(60,38,30,.45),
+    0 2px 6px rgba(60,38,30,.06);
   overflow:hidden;
   font-family:inherit;
   color:var(--amb-body);
-  animation:amb-rise .18s ease-out;
+  animation:amb-rise .22s ease-out;
 }
 .amb-panel[hidden]{display:none}
 .amb-panel:focus{outline:none}
@@ -108,26 +118,28 @@
   display:flex;
   align-items:center;
   gap:10px;
-  padding:13px 12px 12px 14px;
+  padding:14px 12px 13px 15px;
   border-bottom:1px solid var(--amb-line-soft);
-  background:linear-gradient(180deg,rgba(56,189,248,.07),transparent);
+  background:linear-gradient(180deg,#FBF2EC,rgba(255,253,251,.4));
 }
 .amb-avatar{
   display:inline-grid;
   place-items:center;
   width:36px;height:36px;
   flex:0 0 auto;
-  border-radius:12px;
-  background:linear-gradient(150deg,#1d3a5c,#0f2237);
-  border:1px solid rgba(56,189,248,.4);
-  color:var(--amb-cyan);
+  border-radius:50%;
+  background:linear-gradient(150deg,#E3C3A8,#C99383 55%,#B87A68);
+  border:1px solid rgba(154,95,78,.3);
+  color:#FFF8F2;
+  font-family:"Noto Serif KR",serif;
   font-size:15px;
-  font-weight:800;
+  font-weight:500;
+  letter-spacing:0;
 }
 .amb-head-text{flex:1 1 auto;min-width:0}
 .amb-title{
   margin:0;
-  font-size:13.5px;
+  font-size:13px;
   font-weight:700;
   color:var(--amb-head);
   letter-spacing:-0.02em;
@@ -136,30 +148,30 @@
   text-overflow:ellipsis;
 }
 .amb-sub{
-  margin:1px 0 0;
-  font-size:11px;
+  margin:2px 0 0;
+  font-size:10.5px;
   color:var(--amb-muted);
-  letter-spacing:-0.01em;
+  letter-spacing:0;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
 }
 .amb-badge{
   flex:0 0 auto;
-  font-size:10.5px;
-  font-weight:700;
-  letter-spacing:0;
+  font-size:9.5px;
+  font-weight:600;
+  letter-spacing:.02em;
   padding:4px 8px;
   border-radius:999px;
-  color:#a7b6ca;
-  background:rgba(148,163,184,.1);
-  border:1px solid rgba(148,163,184,.26);
+  color:#8A7E77;
+  background:#F4EEE8;
+  border:1px solid var(--amb-line);
   white-space:nowrap;
 }
 .amb-badge[data-mode="ai"]{
-  color:var(--amb-green);
-  background:rgba(52,211,153,.1);
-  border-color:rgba(52,211,153,.4);
+  color:#4E5F48;
+  background:rgba(111,127,104,.1);
+  border-color:rgba(111,127,104,.32);
 }
 .amb-gear{
   flex:0 0 auto;
@@ -167,53 +179,54 @@
   display:grid;
   place-items:center;
   border:0;
-  border-radius:8px;
+  border-radius:50%;
   background:transparent;
   color:var(--amb-muted);
   cursor:pointer;
   padding:0;
 }
-.amb-gear:hover{background:rgba(255,255,255,.06);color:var(--amb-head)}
-.amb-gear.is-active{background:rgba(56,189,248,.14);color:var(--amb-cyan)}
+.amb-gear:hover{background:var(--amb-rose-wash);color:var(--amb-rose-deep)}
+.amb-gear.is-active{background:var(--amb-rose-wash);color:var(--amb-rose-deep)}
 
 /* 설정(내 키) */
 .amb-settings{
-  padding:12px 14px 14px;
+  padding:13px 15px 15px;
   border-bottom:1px solid var(--amb-line-soft);
-  background:#0c1626;
+  background:#FCF7F3;
 }
 .amb-settings[hidden]{display:none}
-.amb-set-lead{margin:0 0 10px;font-size:11.5px;line-height:1.6;color:#a7b6ca;letter-spacing:-0.01em}
-.amb-set-label{display:block;margin-bottom:6px;font-size:11px;font-weight:700;color:var(--amb-cyan);letter-spacing:-0.01em}
+.amb-set-lead{margin:0 0 11px;font-size:11px;line-height:1.7;color:#7C726C;letter-spacing:-0.01em}
+.amb-set-label{display:block;margin-bottom:6px;font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--amb-rose-deep)}
 .amb-set-row{display:flex;gap:6px}
 .amb-key{
   flex:1 1 auto;min-width:0;
-  padding:8px 10px;
+  padding:9px 11px;
   font-family:inherit;font-size:12.5px;
   color:var(--amb-head);
-  background:#131f31;
-  border:1px solid #26344f;
+  background:#FFFDFB;
+  border:1px solid var(--amb-line);
   border-radius:8px;
   outline:none;
 }
-.amb-key::placeholder{color:#6d7f99}
-.amb-key:focus{border-color:rgba(56,189,248,.7);box-shadow:0 0 0 3px rgba(56,189,248,.12)}
+.amb-key::placeholder{color:#B4A79E}
+.amb-key:focus{border-color:var(--amb-rose);box-shadow:0 0 0 3px rgba(184,122,104,.12)}
 .amb-key-save{
   flex:0 0 auto;
-  padding:0 12px;
+  padding:0 14px;
   border:0;border-radius:8px;
-  background:var(--amb-cyan);color:#04121f;
-  font-family:inherit;font-size:12px;font-weight:700;
+  background:var(--amb-rose-deep);color:#FFFBF7;
+  font-family:inherit;font-size:12px;font-weight:600;
   cursor:pointer;
+  transition:background-color .18s ease;
 }
-.amb-key-save:hover{background:#5fcafb}
-.amb-set-state{margin:8px 0 0;font-size:11px;color:#8ea1ba;line-height:1.5}
-.amb-set-hint{margin:6px 0 0;font-size:10.5px;line-height:1.65;color:#6f819a;letter-spacing:-0.01em}
+.amb-key-save:hover{background:#8B5243}
+.amb-set-state{margin:9px 0 0;font-size:10.5px;color:#8A7E77;line-height:1.6}
+.amb-set-hint{margin:7px 0 0;font-size:10px;line-height:1.7;color:#A2958C;letter-spacing:-0.01em}
 .amb-set-clear{
   margin-top:8px;padding:0;
   background:none;border:0;
-  font-family:inherit;font-size:11px;
-  color:var(--amb-amber);
+  font-family:inherit;font-size:10.5px;
+  color:var(--amb-rose-deep);
   text-decoration:underline;
   cursor:pointer;
 }
@@ -223,51 +236,54 @@
   display:grid;
   place-items:center;
   border:0;
-  border-radius:8px;
+  border-radius:50%;
   background:transparent;
   color:var(--amb-muted);
-  font-size:22px;
+  font-size:20px;
   line-height:1;
   cursor:pointer;
   padding:0 0 3px;
 }
-.amb-close:hover{background:rgba(255,255,255,.06);color:var(--amb-head)}
+.amb-close:hover{background:var(--amb-rose-wash);color:var(--amb-head)}
 
 /* 답변 모드 안내 */
 .amb-notice{
   margin:0;
-  padding:7px 14px;
-  font-size:10.5px;
-  letter-spacing:-0.01em;
-  color:#a9b6c9;
-  background:rgba(56,189,248,.055);
+  padding:7px 15px;
+  font-size:10px;
+  letter-spacing:.01em;
+  color:#8A7E77;
+  background:#FBF5F0;
   border-bottom:1px solid var(--amb-line-soft);
 }
 
 .amb-note{
   margin:0;
   padding:2px 4px 0;
-  font-size:11px;
-  line-height:1.55;
-  color:#8b9ab1;
+  font-size:10.5px;
+  line-height:1.6;
+  color:#9B8F87;
   letter-spacing:-0.01em;
 }
 
 /* 대화 */
 .amb-body{
   flex:1 1 auto;
-  min-height:120px;
+  min-height:130px;
   overflow-y:auto;
   overscroll-behavior:contain;
   display:flex;
   flex-direction:column;
   gap:9px;
-  padding:14px;
+  padding:15px;
+  background:
+    radial-gradient(80% 60% at 100% 0,rgba(227,195,168,.16),rgba(227,195,168,0) 60%),
+    var(--amb-bg);
   scrollbar-width:thin;
-  scrollbar-color:#33445f transparent;
+  scrollbar-color:#DCCFC5 transparent;
 }
 .amb-body::-webkit-scrollbar{width:6px}
-.amb-body::-webkit-scrollbar-thumb{background:#33445f;border-radius:99px}
+.amb-body::-webkit-scrollbar-thumb{background:#DCCFC5;border-radius:99px}
 
 .amb-msg{display:flex;flex-direction:column;max-width:100%}
 .amb-msg-bot{align-items:flex-start;align-self:flex-start}
@@ -276,8 +292,8 @@
 .amb-bubble{
   max-width:100%;
   padding:10px 13px;
-  font-size:13.5px;
-  line-height:1.66;
+  font-size:13px;
+  line-height:1.72;
   letter-spacing:-0.012em;
   word-break:keep-all;
   overflow-wrap:anywhere;
@@ -287,39 +303,39 @@
   background:var(--amb-card);
   border:1px solid var(--amb-line);
   color:var(--amb-body);
-  border-bottom-left-radius:5px;
+  border-bottom-left-radius:4px;
 }
 .amb-msg-user .amb-bubble{
-  background:var(--amb-cyan);
-  color:#061423;
-  font-weight:600;
+  background:var(--amb-rose-deep);
+  color:#FFFBF7;
+  font-weight:500;
   border:none;
-  border-bottom-right-radius:5px;
+  border-bottom-right-radius:4px;
 }
 .amb-link{
   margin-top:6px;
-  font-size:12px;
-  font-weight:700;
-  color:var(--amb-cyan);
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--amb-rose-deep);
   text-decoration:none;
-  border-bottom:1px solid rgba(56,189,248,.4);
+  border-bottom:1px solid rgba(154,95,78,.35);
   padding-bottom:1px;
 }
-.amb-link:hover{text-decoration:none;border-bottom-color:var(--amb-cyan)}
+.amb-link:hover{text-decoration:none;border-bottom-color:var(--amb-rose-deep)}
 
 /* 타이핑 표시 */
 .amb-typing .amb-bubble{display:flex;gap:4px;align-items:center;padding:13px}
 .amb-dot{
   width:5px;height:5px;
   border-radius:50%;
-  background:#7f92ad;
+  background:var(--amb-rose);
   animation:amb-blink 1.05s infinite ease-in-out;
 }
 .amb-dot:nth-child(2){animation-delay:.15s}
 .amb-dot:nth-child(3){animation-delay:.3s}
 @keyframes amb-blink{
-  0%,80%,100%{opacity:.25;transform:translateY(0)}
-  40%{opacity:1;transform:translateY(-2px)}
+  0%,80%,100%{opacity:.22;transform:translateY(0)}
+  40%{opacity:.9;transform:translateY(-2px)}
 }
 
 /* 빠른 질문 */
@@ -327,73 +343,74 @@
   display:flex;
   flex-wrap:wrap;
   gap:6px;
-  padding:0 12px 10px;
+  padding:0 13px 10px;
 }
 .amb-chip{
   font-family:inherit;
-  font-size:11.5px;
-  font-weight:600;
+  font-size:11px;
+  font-weight:500;
   letter-spacing:-0.02em;
-  padding:6px 10px;
+  padding:6px 11px;
   border-radius:999px;
-  border:1px solid #2b3a56;
-  background:rgba(255,255,255,.02);
-  color:#b6c4d8;
+  border:1px solid var(--amb-line);
+  background:#FFFDFB;
+  color:#6E635D;
   cursor:pointer;
-  transition:border-color .15s ease,color .15s ease,background-color .15s ease;
+  transition:border-color .18s ease,color .18s ease,background-color .18s ease;
 }
-.amb-chip:hover{border-color:rgba(56,189,248,.6);color:var(--amb-cyan);background:rgba(56,189,248,.06)}
+.amb-chip:hover{border-color:var(--amb-rose);color:var(--amb-rose-deep);background:var(--amb-rose-wash)}
 
 /* 입력 */
 .amb-form{
   display:flex;
   gap:8px;
-  padding:10px 12px 12px;
+  padding:11px 13px 13px;
   border-top:1px solid var(--amb-line-soft);
-  background:#0c1626;
+  background:#FCF7F3;
 }
 .amb-input{
   flex:1 1 auto;
   min-width:0;
-  padding:10px 12px;
+  padding:10px 13px;
   font-family:inherit;
-  font-size:13.5px;
+  font-size:13px;
   color:var(--amb-head);
-  background:#131f31;
-  border:1px solid #26344f;
+  background:#FFFDFB;
+  border:1px solid var(--amb-line);
   border-radius:10px;
   outline:none;
   letter-spacing:-0.01em;
 }
-.amb-input::placeholder{color:#6d7f99}
-.amb-input:focus{border-color:rgba(56,189,248,.7);box-shadow:0 0 0 3px rgba(56,189,248,.12)}
+.amb-input::placeholder{color:#B4A79E}
+.amb-input:focus{border-color:var(--amb-rose);box-shadow:0 0 0 3px rgba(184,122,104,.12)}
 .amb-send{
   flex:0 0 auto;
   width:40px;height:40px;
   display:grid;
   place-items:center;
   border:0;
-  border-radius:10px;
-  background:var(--amb-cyan);
-  color:#04121f;
+  border-radius:50%;
+  background:var(--amb-head);
+  color:#FFFBF7;
   cursor:pointer;
-  transition:background-color .15s ease;
+  transition:background-color .18s ease;
 }
-.amb-send:hover{background:#5fcafb}
+.amb-send:hover{background:var(--amb-rose-deep)}
 
 /* ---------- 좁은 화면 ---------- */
 @media (max-width:520px){
-  .amb-launcher{right:14px;bottom:14px}
+  .amb-launcher{right:14px;bottom:14px;padding:8px 18px 8px 8px}
+  .amb-launcher-icon{width:32px;height:32px}
   .amb-panel{
     left:10px;
     right:10px;
-    bottom:82px;
+    bottom:84px;
     width:auto;
     max-width:none;
-    max-height:calc(100vh - 104px);
+    max-height:calc(100vh - 106px);
     border-radius:16px;
   }
-  .amb-body{min-height:100px;padding:12px}
+  .amb-body{min-height:110px;padding:13px}
 }
 
 @media (prefers-reduced-motion:reduce){
