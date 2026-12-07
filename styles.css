@@ -313,6 +313,19 @@ body.stage-locked .amb{display:none!important}
     radial-gradient(120% 92% at 50% 50%,#251A17 0%,#1A1210 46%,#0F0B0A 100%);
   transition:opacity .5s var(--ease);
 }
+.stage::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:clamp(52px,8vh,86px);
+  width:min(88vw,880px);
+  height:1px;
+  transform:translateX(-50%);
+  background:linear-gradient(90deg,rgba(246,214,148,0),rgba(246,214,148,.32) 18%,rgba(246,214,148,.32) 82%,rgba(246,214,148,0));
+  box-shadow:0 0 22px rgba(246,214,148,.18);
+  z-index:2;
+  pointer-events:none;
+}
 .stage::after{
   content:"";
   position:absolute;
