@@ -1,14 +1,16 @@
 /* =========================================================================
-   미래소년 PR — 럭키 슬롯 인트로
-   · 릴 3개가 돌다가 하나씩 멈추고, 마지막 칸까지 대표 얼굴로 맞으면 잭팟
-   · 잭팟 → "어, 대표님 오늘 꼭 복권 사세요!" + 컨페티 + 미(美)의 여정 안내
+   미래소년 PR — 럭키 슬롯 인트로 (카지노 스테이지)
+   · 3개 릴이 돌다가 하나씩 멈추고, 마지막 칸까지 대표 얼굴로 맞으면 잭팟
+   · 잭팟 → "어, 대표님! 오늘 꼭 복권 사세요!" + 컨페티 + 미(美)의 여정 안내
+   · "미의 여정 시작하기"를 눌러야 무대가 걷히고 소개서가 열림
    · 외부 라이브러리 없음. 모션 최소화 설정을 존중합니다.
    ========================================================================= */
 (function () {
   'use strict';
 
+  var stage = document.querySelector('.stage');
   var slot = document.getElementById('slot');
-  if (!slot) return;
+  if (!stage || !slot) return;
 
   var ICONS = {
     sparkle: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l1.9 6.3L20 11l-6.1 1.7L12 19l-1.9-6.3L4 11l6.1-1.7L12 3Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>',
@@ -28,10 +30,13 @@
   var btn = document.getElementById('slot-btn');
   var lever = document.getElementById('slot-lever');
   var live = document.getElementById('slot-live');
+  var controls = document.getElementById('stage-controls');
+  var result = document.getElementById('stage-result');
   var jackpot = document.getElementById('jackpot');
-  var sub = document.getElementById('intro-sub');
-  var journey = document.getElementById('intro-journey');
   var go = document.getElementById('intro-go');
+  var retry = document.getElementById('stage-retry');
+  var skip = document.getElementById('stage-skip');
+  var replay = document.getElementById('replay');
   var confettiBox = document.getElementById('confetti');
 
   var reduce = false;
@@ -40,9 +45,8 @@
   } catch (e) {}
 
   var spinning = false;
-  var pulled = false;
+  var entering = false;
 
-  // 얼굴 이미지를 미리 받아 두어 멈출 때 비지 않게
   var pre = new Image();
   pre.src = 'assets/ceo-face.jpg';
 
@@ -55,7 +59,7 @@
   }
 
   function durations() {
-    return reduce ? [240, 380, 520] : [1750, 2320, 2880];
+    return reduce ? [220, 340, 460] : [1750, 2320, 2880];
   }
 
   function resetReels() {
@@ -69,13 +73,19 @@
     void slot.offsetWidth;
   }
 
+  function setTheme(color) {
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', color);
+  }
+
   function spin() {
     if (spinning) return;
     spinning = true;
-    pulled = true;
 
-    slot.classList.remove('is-win');
-    jackpot.classList.remove('is-on');
+    stage.classList.remove('is-win');
+    if (result) result.hidden = true;
+    if (controls) controls.hidden = false;
+
     btn.disabled = true;
     if (lever) lever.disabled = true;
 
@@ -97,26 +107,17 @@
       }, d[i] + 40);
     });
 
-    window.setTimeout(win, d[2] + 280);
+    window.setTimeout(win, d[2] + 300);
   }
 
   function win() {
     spinning = false;
-    slot.classList.add('is-win');
-    jackpot.classList.add('is-on');
+    stage.classList.add('is-win');
     btn.disabled = false;
     if (lever) lever.disabled = false;
-    btn.innerHTML = '한 번 더 돌리기<span class="btn-arrow" aria-hidden="true">→</span>';
-    btn.classList.remove('btn-primary');
-    btn.classList.add('btn-ghost');
-    btn.style.minWidth = '0';
 
-    if (sub) sub.classList.add('is-hidden');
-    if (journey) journey.classList.remove('is-hidden');
-    if (go) {
-      go.classList.remove('is-hidden', 'btn-ghost');
-      go.classList.add('btn-primary');
-    }
+    if (controls) controls.hidden = true;
+    if (result) result.hidden = false;
 
     if (live) {
       live.textContent = '잭팟입니다. 세 칸이 모두 이형진 대표의 얼굴로 맞았습니다. 어, 대표님, 오늘 꼭 복권 사세요.';
@@ -126,9 +127,9 @@
 
   function confetti() {
     if (!confettiBox) return;
-    var colors = ['#B87A68', '#C99383', '#E3C3A8', '#C9A277', '#F2E4DE', '#6F7F68', '#9A5F4E'];
+    var colors = ['#F6D694', '#EFD3A4', '#E7C48B', '#C99A55', '#FFF6E4', '#B87A68', '#F7EBDC'];
     var frag = document.createDocumentFragment();
-    var count = window.innerWidth < 700 ? 34 : 58;
+    var count = window.innerWidth < 700 ? 40 : 66;
     for (var i = 0; i < count; i++) {
       var p = document.createElement('i');
       var round = i % 4 === 0;
@@ -155,17 +156,78 @@
     spin();
   }
 
-  if (btn) {
-    btn.addEventListener('click', function () {
-      if (!pulled && lever && !reduce) {
-        lever.classList.add('is-pulling');
-        window.setTimeout(function () { lever.classList.remove('is-pulling'); }, 300);
+  /* ── 무대 걷기 / 다시 세우기 ─────────────────────────────── */
+
+  function enter(ev) {
+    if (ev) ev.preventDefault();
+    if (entering) return;
+    entering = true;
+    stage.classList.add('is-lifting');
+
+    window.setTimeout(function () {
+      document.documentElement.classList.remove('stage-locked');
+      document.body.classList.remove('stage-locked');
+      document.body.classList.add('pf-entered');
+      stage.setAttribute('aria-hidden', 'true');
+      setTheme('#FAF7F2');
+      window.scrollTo(0, 0);
+
+      if (window.MiraeboyJourney && window.MiraeboyJourney.focusFirst) {
+        window.MiraeboyJourney.focusFirst();
       }
-      spin();
-    });
+      entering = false;
+    }, reduce ? 30 : 470);
   }
+
+  function lock(ev) {
+    if (ev) ev.preventDefault();
+    document.documentElement.classList.add('stage-locked');
+    document.body.classList.add('stage-locked');
+    document.body.classList.remove('pf-entered');
+    stage.classList.remove('is-lifting', 'is-win');
+    stage.removeAttribute('aria-hidden');
+    setTheme('#140F0E');
+    window.scrollTo(0, 0);
+
+    spinning = false;
+    btn.disabled = false;
+    if (lever) lever.disabled = false;
+    if (result) result.hidden = true;
+    if (controls) controls.hidden = false;
+    resetReels();
+    window.setTimeout(function () { btn.focus({ preventScroll: true }); }, 60);
+  }
+
+  /* ── 연결 ─────────────────────────────────────────────── */
+
+  if (btn) btn.addEventListener('click', function () {
+    if (lever && !reduce) {
+      lever.classList.add('is-pulling');
+      window.setTimeout(function () { lever.classList.remove('is-pulling'); }, 300);
+    }
+    spin();
+  });
   if (lever) lever.addEventListener('click', pullLever);
+  if (retry) retry.addEventListener('click', spin);
+  if (go) go.addEventListener('click', enter);
+  if (skip) skip.addEventListener('click', enter);
+  if (replay) replay.addEventListener('click', lock);
+
+  /* 해시로 들어온 경우(공유 링크·뒤로가기)에는 무대를 건너뜁니다 */
+  function reveal() {
+    document.documentElement.classList.remove('stage-locked');
+    document.body.classList.remove('stage-locked');
+    document.body.classList.add('pf-entered');
+    stage.classList.remove('is-lifting');
+    stage.setAttribute('aria-hidden', 'true');
+    setTheme('#FAF7F2');
+  }
+
+  var hash = (location.hash || '').replace('#', '');
+  if (hash && /^(journey|prologue|chapter-0[1-4])$/.test(hash)) reveal();
+
+  resetReels();
 
   // 검수·시연용 훅 (페이지 동작에는 영향 없음)
-  window.MiraeboySlot = { spin: spin, finish: win };
+  window.MiraeboySlot = { spin: spin, finish: win, enter: enter, lock: lock, reveal: reveal };
 })();
