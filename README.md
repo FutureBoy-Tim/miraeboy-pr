@@ -64,3 +64,53 @@ curl -s -X POST https://<프로젝트>.vercel.app/api/ask \
 
 # 키가 있으면 → {"answer":"..."}
 ```
+
+---
+
+# 🪞 마법 거울 — 두 번째 메인 (`mirror.html`)
+
+같은 저장소의 두 번째 메인 페이지입니다. 첫 화면(100svh)에는 **골드·샴페인 로즈 프레임의 마법 거울 무대만** 서고,
+거울 진단을 마치기 전에는 소개서 본문이 열리지 않습니다. 진단이 끝나면 「거울의 진단」과
+`이 디테일과 안목을 지닌 지원자의 미의 여정 보기` 버튼이 나타나고, 그 버튼으로 **미(美)의 여정**(4단계 · 결과물 갤러리 · AI 앰배서더)이 이어집니다.
+
+- 라이브: <https://futureboy-tim.github.io/miraeboy-pr/mirror.html>
+- 기존 `index.html`(럭키 슬롯 인트로)은 그대로이고, 여정 본문 마크업은 `index.html`과 같은 것을 그대로 씁니다.
+
+## 파일
+
+| 파일 | 역할 |
+| --- | --- |
+| `mirror.html` | 마법 거울 메인 (거울 무대 · 거울의 진단 · 미의 여정) |
+| `mirror.css` | 거울 무대·진단서 스타일 (에스프레소 `#0C0908` · 골드 `#C9A277` · 샴페인 로즈) |
+| `mirror.js` | 카메라·업로드·샘플 · 스캔 연출 · 진단 생성(서버 AI → 내 키 → 거울 엔진) · 여정 열기 |
+| `api/mirror.js` | Vercel 서버 함수 — Gemini Vision으로 사진을 읽어 진단서 JSON을 돌려줍니다 (의존성 0) |
+
+## 얼굴을 넣는 세 가지 길
+
+1. **거울에 비춰 진단하기** — `getUserMedia` 전면 카메라. 거울 안에서 실시간으로 비추고(좌우 반전) `찰칵 · 이 얼굴로 진단`으로 캡처합니다.
+   권한 거부·카메라 없음·사용 중이면 그 이유를 거울 안에 안내하고 사진 업로드로 넘어가게 합니다.
+2. **사진 올리기** — 파일 선택 또는 거울 위로 드래그앤드롭, 스크린샷 붙여넣기(Ctrl+V).
+3. **샘플 얼굴로 바로 체험** — 카메라가 없는 자리에서 바로 시연할 때 쓰는 작은 버튼 하나. `assets/ceo-face.jpg`를 씁니다.
+
+## 판정을 만드는 세 길 (우선순위 순)
+
+1. **서버 AI** — `POST /api/mirror {image:"data:image/jpeg;base64,…", prompt:"…"}` → `{reading:{…}}`.
+   Vercel에 이 저장소를 올리고 `GEMINI_API_KEY`를 넣으면 잡힙니다. 키가 없으면 `503 {error:"no_key"}`.
+   ※ GitHub Pages(`*.github.io`)는 정적 호스팅이라 서버 함수가 없으므로, 이 경우 페이지는 `/api/mirror`를 부딪혀 보지 않고 곧장 다음 길로 내려갑니다(콘솔 404를 남기지 않기 위해서입니다). 다른 서버를 쓰려면 `window.MIRROR_SERVER = "https://…/api/mirror"` 한 줄을 `mirror.js` 앞에 넣으면 됩니다.
+2. **내 키(BYOK)** — 거울 아래 `🔑 내 Gemini 키 연결` 토글에 방문자가 자기 Gemini 키(Google AI Studio 무료 티어)를 넣으면
+   브라우저에서 `generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`로 사진을 직접 보내 문장을 받아옵니다.
+   키는 그 브라우저의 `localStorage`(`miraeboy_mirror_gemini_key`)에만 저장되고 페이지 서버로 보내지 않습니다.
+   키를 연결하면 사진이 Google Gemini로 전송된다는 점을 패널 안에 적어 두었습니다.
+3. **거울 엔진** — 서버도 키도 없을 때. 업로드된 사진을 캔버스로 읽어 **밝기·색온도·결의 고른 정도·명암 폭·대칭·눈가/입가 대비·생기**를 실제로 재고,
+   그 수치에서 사진마다 다른 점수·문구를 만듭니다. 정적 호스팅에서도 그대로 동작합니다.
+
+세 길 모두 **−10세 이상 동안 판정**(10~14세)과 **여섯 항목의 근거**를 냅니다.
+서버·내 키 응답이 비었거나 형식이 어긋나면 조용히 거울 엔진 결과로 채웁니다.
+
+## 확인
+
+```bash
+# 서버 함수 (키 없음 → 503 no_key)
+curl -s -X POST https://<프로젝트>.vercel.app/api/mirror \
+  -H 'Content-Type: application/json' -d '{"image":"data:image/jpeg;base64,/9j/4AAQ..."}'
+```
