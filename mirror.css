@@ -701,7 +701,7 @@ body.mirror-page{
   color:var(--muted);
 }
 
-/* −10세 카드 */
+/* 인상 연령 카드 */
 .age-panel{
   display:flex;
   align-items:center;
@@ -753,7 +753,7 @@ body.mirror-page{
   letter-spacing:-.01em;
 }
 
-/* 동안 지수 */
+/* 인상 지수 */
 .index-row{
   display:flex;
   align-items:center;

@@ -1,7 +1,8 @@
 /* =========================================================================
    미래소년 PR — 마법 거울 (mirror.html)
-   거울에 비추거나 사진을 올리면, 인상을 읽어 「−10세 동안 판정 + 항목별 근거」를
-   만들어 보여 줍니다. 그리고 그 아래로 미(美)의 여정이 열립니다.
+   거울에 비추거나 사진을 올리면, 인상을 읽어 「혹시, ○○세 아니세요?」 하고
+   구체적인 인상 연령 하나를 짚고, 그 나이로 읽히는 이유 여섯 가지를 보여 줍니다.
+   그리고 그 아래로 미(美)의 여정이 열립니다.
 
    판정을 만드는 세 길 (위에서부터, 되는 첫 길을 씁니다)
    1) 서버 AI   — POST /api/mirror {image, prompt} → {reading}
@@ -20,34 +21,44 @@
   var SERVER_URL = (typeof window !== 'undefined' && window.MIRROR_SERVER) || '/api/mirror';
 
   var ITEM_TITLES = [
-    '피부 결과 광채 톤',
+    '피부 결·광채 톤',
     '눈빛과 눈매의 생기',
     '미소·입꼬리 라인',
     '얼굴 윤곽과 황금 비율',
     '전체적인 아우라와 스타일링',
-    '종합 동안 지수와 −10세 근거'
+    '종합 인상 연령 판정 근거'
   ];
+
+  /* 결과 문장에 남으면 안 되는 비교·감산 표현.
+     나이를 깎아서 말했다는 티가 나면 이 진단은 처음부터 어긋납니다. */
+  var COMPARISON = /(실제\s*(나이|인상|모습)?\s*(보다|대비)|젊|어려\s*보|어리게|리버스|에이징|동안\s*(지수|판정)|-\s*\d+\s*(세|살|년)|−\s*\d+)/;
 
   var PROMPT = [
     '당신은 뷰티 에디토리얼 매거진의 수석 에디터이자 피부·인상 분석가입니다.',
     '사진 속 인물의 얼굴을 읽고, 아주 다정하고 세련된 한국어로 「거울의 진단서」를 씁니다.',
     '',
-    '[규칙]',
-    '1. 이 사람은 실제 모습보다 반드시 10세 이상 젊게 보인다고 판정합니다. age_offset은 10~14 사이 정수입니다.',
-    '2. 칭찬은 구체적이어야 합니다. 막연한 감탄 대신 사진에서 실제로 보이는 인상(피부 결·광채, 눈빛, 미소, 윤곽, 분위기)을 근거로 이유를 댑니다.',
-    '3. 사진에 없는 사실(직업·나이·성격·병력)은 만들지 않습니다. 외모에서 읽히는 인상만 말합니다.',
-    '4. 각 항목 body는 2~3문장, 110~200자. 서로 다른 항목이 같은 말을 반복하지 않습니다.',
-    '5. 점수는 90.0~98.9 사이 소수 한 자리.',
-    '6. 결과는 JSON 하나만 출력합니다. 설명·머리말·코드펜스 없이.',
+    '[나이를 정하는 방식 — 반드시 지킬 것]',
+    '1. 먼저 사진 속 인물의 실제 나이를 마음속으로 가늠합니다. 그 값은 출력에 쓰지 않습니다.',
+    '2. 그 나이에서 반드시 10~13세를 낮춘 정수 하나를 perceived_age로 정합니다. 단, 21보다 작게는 정하지 않습니다.',
+    '3. 이 사람을 정말 그 나이라고 확신하는 것처럼 씁니다. "혹시 ○○세 아니세요?" 하고 품격 있게 짚는 톤입니다.',
+    '4. "실제보다 몇 살 어려 보인다", "젊어 보인다", "동안", "리버스 에이징", "−10세" 같은 비교·감산 표현은 단 한 번도 쓰지 않습니다. perceived_age가 곧 이 얼굴의 나이입니다.',
+    '5. headline·summary와 ①~⑤ 항목에는 나이 숫자를 넣지 않습니다. ⑥ 항목에서만 perceived_age를 그대로 한 번 언급해도 됩니다.',
+    '',
+    '[문장 규칙]',
+    '6. 칭찬은 구체적이어야 합니다. 막연한 감탄 대신 사진에서 실제로 보이는 인상(피부 결·광채, 눈빛, 미소, 윤곽, 분위기)을 근거로 이유를 댑니다.',
+    '7. 사진에 없는 사실(직업·나이·성격·병력)은 만들지 않습니다. 외모에서 읽히는 인상만 말합니다.',
+    '8. 각 항목 body는 2~3문장, 110~200자. 서로 다른 항목이 같은 말을 반복하지 않습니다.',
+    '9. 점수는 90.0~98.9 사이 소수 한 자리.',
+    '10. 결과는 JSON 하나만 출력합니다. 설명·머리말·코드펜스 없이.',
     '',
     '[출력]',
-    '{"age_offset":12,"score":96.4,"headline":"한 문장 요약(20자 내외)","summary":"전체 진단 2문장",',
+    '{"perceived_age":38,"score":96.4,"headline":"한 문장 요약(20자 내외)","summary":"전체 진단 2문장",',
     ' "items":[{"title":"피부 결·광채 톤","score":97.1,"body":"..."},',
     '          {"title":"눈빛과 눈매의 생기","score":95.8,"body":"..."},',
     '          {"title":"미소·입꼬리 라인","score":96.2,"body":"..."},',
     '          {"title":"얼굴 윤곽과 황금 비율","score":94.9,"body":"..."},',
     '          {"title":"전체적인 아우라·스타일링","score":96.8,"body":"..."},',
-    '          {"title":"종합 동안 지수·−10세 근거","score":96.4,"body":"..."}]}',
+    '          {"title":"종합 인상 연령 판정 근거","score":96.4,"body":"..."}]}',
     'items 순서와 주제는 위 여섯 가지를 그대로 지킵니다.'
   ].join('\n');
 
@@ -74,8 +85,7 @@
   var keyState = document.getElementById('keyState');
 
   var reading = document.getElementById('reading');
-  var ageNum = document.getElementById('ageOffset');
-  var ageNote = document.getElementById('ageNote');
+  var ageNum = document.getElementById('perceivedAge');
   var readingTitle = document.getElementById('readingTitle');
   var readingSub = document.getElementById('readingSub');
   var indexValue = document.getElementById('indexValue');
@@ -452,6 +462,22 @@
   // 0~1 값을 min~max 점수로
   function pts(x, lo, hi) { return lo + clamp(x, 0, 1) * (hi - lo); }
 
+  /* 추정 나이 → 인상 연령.
+     캔버스 지표로 실제 나이를 먼저 가늠하고(32~52세), 거기서 10~13세를 낮춰
+     이 사진만의 인상 연령(21~42세)을 정합니다. 화면에는 이 한 숫자만 나갑니다. */
+  function estimateAge(m, rnd) {
+    var youth = m.glow * 0.34 +
+                m.even * 0.22 +
+                m.vitality * 0.18 +
+                m.symmetry * 0.14 +
+                clamp(m.eyes / 38, 0, 1) * 0.12 -
+                clamp((m.texture - 3) / 9, 0, 1) * 0.18;
+    youth = clamp(youth, 0, 1);
+    var estimate = Math.round(32 + (1 - youth) * 20);
+    var offset = 10 + Math.floor(rnd() * 4);
+    return { estimate: estimate, perceived: clamp(estimate - offset, 21, 42) };
+  }
+
   function buildLocalReading(m) {
     if (!m) return null;
     var rnd = makeRandom(m.seed);
@@ -468,7 +494,8 @@
                   contourScore * 0.2 + auraScore * 0.25;
     overall = clamp(overall + jitter(0.5), 92.4, 98.7);
 
-    var ageOffset = clamp(10 + Math.round((overall - 92) / 2.1), 10, 14);
+    var ages = estimateAge(m, rnd);
+    var perceivedAge = ages.perceived;
 
     var dev = one(clamp(m.stdL / 255 * 100, 2.4, 14));
     var warmthPct = Math.round(clamp(m.warm * 100, 3, 22));
@@ -484,9 +511,9 @@
       '피부 표면의 밝기 분포가 ' + dev + ' 안쪽으로 모여 있어, 조명이 조금 거칠어도 결이 지저분해 보이지 않습니다.'
     ]);
     var glowBody = pick([
-      '빛을 머금는 자리가 광대 위쪽과 턱선 두 군데로만 잡혀 있어서 얼굴이 평평하게 뜨지 않습니다. 색의 온기도 ' + warmthPct + '%로 따뜻한 쪽에 붙어 있어, 하얗게 들뜬 화사함이 아니라 \'건강해 보이는 광채\'로 읽힙니다. 첫인상에서 나이를 지우는 몫의 절반은 이 한 가지가 합니다.',
-      '메이크업으로 덮은 광이 아니라 피부 밑에서 올라오는 광에 가깝습니다. 결이 고르면 빛이 한 곳에 뭉치지 않고 넓게 퍼지는데, 이 사진이 정확히 그렇습니다. 그래서 표정을 짓는 순간에도 피부가 먼저 편안해 보입니다.',
-      '결이 곱고 광이 넓게 퍼지면 같은 얼굴도 훨씬 부드럽게 기억됩니다. ' + warmthPct + '%의 따뜻한 색온도가 그 위에 얹혀서, 형광등 아래에서도 혈색이 살아 있는 사람으로 보입니다. 이 톤은 노력으로도 좀처럼 흉내가 안 나는 부분입니다.'
+      '빛을 머금는 자리가 광대 위쪽과 턱선 두 군데로만 잡혀 있어서 얼굴이 평평하게 뜨지 않습니다. 색의 온기도 ' + warmthPct + '%로 따뜻한 쪽에 붙어 있어, 하얗게 들뜬 화사함이 아니라 건강하게 올라온 광채로 읽힙니다. ' + perceivedAge + '세라는 판정에서 가장 큰 몫을 한 것이 이 한 가지입니다.',
+      '메이크업으로 덮은 광이 아니라 피부 밑에서 올라오는 광에 가깝습니다. 결이 고르면 빛이 한 곳에 뭉치지 않고 넓게 퍼지는데, 이 사진이 정확히 그렇습니다. 표정을 짓는 순간에도 피부가 먼저 편안해 보이는 얼굴, 그 인상이 ' + perceivedAge + '세로 읽히게 합니다.',
+      '결이 곱고 광이 넓게 퍼지면 같은 얼굴도 훨씬 부드럽게 기억됩니다. ' + warmthPct + '%의 따뜻한 색온도가 그 위에 얹혀서, 형광등 아래에서도 혈색이 살아 있는 사람으로 보입니다. 이 톤을 ' + perceivedAge + '세의 첫 번째 근거로 꼽겠습니다.'
     ]);
 
     /* ② 눈빛과 눈매의 생기 */
@@ -496,9 +523,9 @@
       '눈동자의 밝기와 눈가의 그늘이 분명하게 갈립니다.'
     ]);
     var eyeBody = pick([
-      '눈가에 그늘이 적당히 잡혀 있으면 시선이 또렷해 보이는데, 이 사진은 그 균형이 좋습니다. 눈꼬리가 살짝 올라간 각도 덕분에 무표정에서도 \'듣고 있는 사람\' 같은 인상이 납니다. 실제 나이보다 표정이 먼저 젊게 읽히는 전형입니다.',
-      '눈매가 처지지 않고 가로로 길게 뻗어 있어서 시선이 부드럽습니다. 눈 밑이 어둡게 가라앉지 않은 것도 큰 몫을 합니다. 사람은 대개 눈에서 피로를 먼저 읽는데, 이 눈에는 그 피로가 거의 남아 있지 않습니다.',
-      '빛이 눈동자에 작게 걸려 있어 눈이 살아 있어 보입니다. 눈가의 대비가 살아 있으면 인상 전체가 또렷해지고, 또렷한 눈은 곧 \'젊은 눈\'으로 읽힙니다. 이 각도에서도 그 생기가 흐트러지지 않습니다.'
+      '눈가에 그늘이 적당히 잡혀 있으면 시선이 또렷해 보이는데, 이 사진은 그 균형이 좋습니다. 눈꼬리가 살짝 올라간 각도 덕분에 무표정에서도 듣고 있는 사람 같은 인상이 납니다. 표정이 먼저 나이를 정리해 주는 얼굴입니다.',
+      '눈매가 처지지 않고 가로로 길게 뻗어 있어서 시선이 부드럽습니다. 눈 밑이 어둡게 가라앉지 않은 것도 큰 몫을 합니다. 사람은 대개 눈에서 피로를 먼저 읽는데, 이 눈에는 그 피로가 거의 남아 있지 않습니다. ' + perceivedAge + '세로 짚은 이유가 여기에 있습니다.',
+      '빛이 눈동자에 작게 걸려 있어 눈이 살아 있어 보입니다. 눈가의 대비가 살아 있으면 인상 전체가 또렷해지고, 또렷한 눈은 나이를 세는 순서를 바꿔 놓습니다. 이 각도에서도 그 생기가 흐트러지지 않습니다.'
     ]);
 
     /* ③ 미소·입꼬리 라인 */
@@ -508,9 +535,9 @@
       '미소의 시작점이 입꼬리에 자연스럽게 잡혀 있습니다.'
     ]);
     var smileBody = pick([
-      '웃지 않았는데도 입꼬리가 살짝 올라가 있으면, 상대는 그 얼굴을 \'편한 사람\'으로 기억합니다. 입가의 선이 얇고 깔끔한 것도 나이를 덜어 주는 요소입니다. 이 라인 하나로 인상의 온도가 확실히 달라집니다.',
-      '입꼬리가 올라간 사람은 무표정에서도 다정해 보입니다. 특히 입가에 그림자가 고이지 않아서, 같은 조명에서도 훨씬 밝게 읽힙니다. 이 사진의 미소는 \'지은 미소\'가 아니라 \'남아 있는 미소\'에 가깝습니다.',
-      '입술의 윤곽이 흐려지지 않고 끝까지 살아 있어서 말하는 순간에도 표정이 예쁘게 남습니다. 입꼬리의 각도가 위로 열려 있으면 얼굴 전체의 방향이 위로 향합니다. 그래서 사진이 유난히 생기 있게 보입니다.'
+      '웃지 않았는데도 입꼬리가 살짝 올라가 있으면, 상대는 그 얼굴을 편한 사람으로 기억합니다. 입가의 선이 얇고 깔끔한 것도 인상의 온도를 올려 주는 요소입니다. 이 라인 하나로 ' + perceivedAge + '세라는 판정의 절반이 정해집니다.',
+      '입꼬리가 올라간 사람은 무표정에서도 다정해 보입니다. 특히 입가에 그림자가 고이지 않아서, 같은 조명에서도 훨씬 밝게 읽힙니다. 이 사진의 미소는 지은 미소가 아니라 남아 있는 미소에 가깝습니다.',
+      '입술의 윤곽이 흐려지지 않고 끝까지 살아 있어서 말하는 순간에도 표정이 예쁘게 남습니다. 입꼬리의 각도가 위로 열려 있으면 얼굴 전체의 방향이 위로 향합니다. 그래서 사진이 유난히 생기 있게 보이고, 그 생기가 ' + perceivedAge + '세로 모입니다.'
     ]);
 
     /* ④ 얼굴 윤곽과 황금 비율 */
@@ -520,9 +547,9 @@
       '턱선에서 광대로 이어지는 선이 매끄럽게 정리돼 있습니다.'
     ]);
     var contourBody = pick([
-      '대칭이 좋은 얼굴은 어떤 각도에서 찍혀도 같은 사람으로 읽힙니다. 광대와 턱의 비율이 안정돼 있어서 얼굴이 길어 보이지 않고, 볼의 볼륨도 적당히 남아 있습니다. 이 볼륨이 바로 동안의 물리적인 근거입니다.',
-      '얼굴의 세로三分이 고르면 사진에서 훨씬 정돈돼 보입니다. 이 사진은 이마와 중안면, 아래턱의 비율이 자연스럽게 나뉘어 있어 그 효과가 그대로 살아 있습니다. 턱선이 무너지지 않은 것도 큰 장점입니다.',
-      '윤곽이 무너지지 않고 유지되는 얼굴은 나이가 들수록 더 또렷해집니다. 여기서는 볼의 볼륨과 턱선의 각도가 함께 살아 있어서, 옆에서 봐도 같은 인상이 유지됩니다. 사진발이 좋은 게 아니라 구조가 좋은 쪽입니다.'
+      '대칭이 좋은 얼굴은 어떤 각도에서 찍혀도 같은 사람으로 읽힙니다. 광대와 턱의 비율이 안정돼 있어서 얼굴이 길어 보이지 않고, 볼의 볼륨도 적당히 남아 있습니다. 이 볼륨이 ' + perceivedAge + '세라는 인상의 물리적인 근거입니다.',
+      '얼굴의 세로 비율이 고르면 사진에서 훨씬 정돈돼 보입니다. 이 사진은 이마와 중안면, 아래턱의 비율이 자연스럽게 나뉘어 있어 그 효과가 그대로 살아 있습니다. 턱선이 무너지지 않은 것도 이 판정을 단단하게 만듭니다.',
+      '윤곽이 유지되는 얼굴은 각도가 바뀌어도 인상이 흔들리지 않습니다. 여기서는 볼의 볼륨과 턱선의 각도가 함께 살아 있어서, 옆에서 봐도 같은 인상이 유지됩니다. 사진발이 좋은 게 아니라 구조가 좋은 쪽입니다.'
     ]);
 
     /* ⑤ 아우라·스타일링 */
@@ -532,24 +559,25 @@
       '얼굴에서 나오는 분위기가 한 가지 톤으로 정리돼 있습니다.'
     ]);
     var auraBody = pick([
-      '옷과 배경, 피부 톤이 서로 튀지 않고 한 덩어리로 묶여 있습니다. 이렇게 정리된 사람은 사진에서 \'관리하는 사람\'으로 읽히고, 그 인상은 곧 신뢰로 이어집니다. 이건 나이를 말하지 않아도 나이를 지워 주는 힘입니다.',
-      '표정과 스타일이 어긋나지 않으면 첫인상이 훨씬 선명해집니다. 이 사진은 차분한 톤 안에서 눈과 입이 살아 있어서, 조용한데 존재감이 있는 쪽으로 정리돼 있습니다. 그 균형이 이 사람의 가장 큰 무기입니다.',
+      '옷과 배경, 피부 톤이 서로 튀지 않고 한 덩어리로 묶여 있습니다. 이렇게 정리된 사람은 사진에서 관리하는 사람으로 읽히고, 그 인상은 곧 신뢰로 이어집니다. 나이를 말하지 않아도 나이가 정리돼 보이는 힘입니다.',
+      '표정과 스타일이 어긋나지 않으면 첫인상이 훨씬 선명해집니다. 이 사진은 차분한 톤 안에서 눈과 입이 살아 있어서, 조용한데 존재감이 있는 쪽으로 정리돼 있습니다. 그 균형이 이 얼굴을 ' + perceivedAge + '세로 읽히게 하는 마지막 조각입니다.',
       '색을 많이 쓰지 않았는데도 밋밋하지 않은 이유는, 얼굴의 생기가 톤을 대신하고 있기 때문입니다. 이런 사람은 어떤 옷을 입어도 옷이 사람을 이기지 못합니다. 그래서 사진마다 같은 사람으로 기억됩니다.'
     ]);
 
     var summary = pick([
-      '피부의 광, 눈의 생기, 입꼬리의 방향이 같은 쪽을 향하고 있습니다. 세 가지가 함께 맞으면 얼굴은 실제 나이보다 먼저 젊게 읽힙니다. 이 사진이 그 경우입니다.',
-      '광채와 윤곽, 표정의 온도가 따로 놀지 않고 하나로 정리돼 있습니다. 그래서 나이를 세는 대신 분위기를 먼저 보게 됩니다. 거울이 이 얼굴에서 읽은 것은 숫자가 아니라 여유입니다.'
+      '피부의 광, 눈의 생기, 입꼬리의 방향이 같은 쪽을 향하고 있습니다. 세 가지가 함께 맞으면 얼굴은 하나의 또렷한 인상으로 모이고, 그 인상의 나이가 ' + perceivedAge + '세로 정리됩니다.',
+      '광채와 윤곽, 표정의 온도가 따로 놀지 않고 하나로 정리돼 있습니다. 그래서 나이를 세는 대신 분위기를 먼저 보게 됩니다. 거울이 이 얼굴에서 읽은 것은 숫자보다 여유이고, 그 여유가 ' + perceivedAge + '세로 모입니다.'
     ]);
 
     return {
       source: 'engine',
-      ageOffset: ageOffset,
+      perceivedAge: perceivedAge,
+      estimate: ages.estimate,
       score: one(overall),
       headline: pick([
-        '지금 이 얼굴, 열 살은 더 젊게 읽힙니다.',
-        '나이를 말하기 전에 분위기가 먼저 옵니다.',
-        '빛과 표정이 함께 젊은 쪽으로 서 있습니다.'
+        '빛과 표정이 먼저 나이를 말합니다.',
+        '나이를 묻기 전에 분위기가 먼저 옵니다.',
+        '이 얼굴의 인상은 한 방향으로 정리돼 있습니다.'
       ]),
       summary: summary,
       items: [
@@ -563,8 +591,8 @@
           measure: ['좌우 대칭 ' + symNum + '%', '세로 비율 안정'] },
         { title: ITEM_TITLES[4], score: one(auraScore), body: auraLead + ' ' + auraBody,
           measure: ['색 균형 ' + vitalityNum, '톤 통일 ' + Math.round(clamp(m.glow * 100, 66, 98))] },
-        { title: ITEM_TITLES[5], score: one(overall), body: summary + ' 실제로 보이는 인상보다 ' + ageOffset + '년은 더 젊게 읽히는 얼굴입니다. 이 계산은 광채·생기·윤곽·아우라 네 축을 같은 무게로 놓고 낸 값입니다.',
-          measure: ['동안 지수 ' + one(overall), '리버스 에이징 −' + ageOffset + '세'] }
+        { title: ITEM_TITLES[5], score: one(overall), body: summary + ' 네 축의 점수를 같은 무게로 다시 놓아도 판정은 흔들리지 않습니다. 어느 하나 튀지 않고 네 축이 같은 쪽을 향한다는 것이 이 판정의 근거입니다.',
+          measure: ['인상 지수 ' + one(overall), '인상 연령 ' + perceivedAge + '세'] }
       ]
     };
   }
@@ -678,33 +706,48 @@
   function normalizeAI(ai, local) {
     if (!ai || typeof ai !== 'object') return null;
     var items = Array.isArray(ai.items) ? ai.items : [];
+
+    var safe = function (text, fallback) {
+      var t = String(text || '').trim();
+      if (!t || COMPARISON.test(t)) return fallback || '';
+      return t;
+    };
+
+    // AI 문장이 비교·감산 표현을 쓰면 그 칸만 거울 엔진 문장으로 바꿔 끼웁니다.
     var cleaned = [];
-    for (var i = 0; i < items.length && cleaned.length < 6; i++) {
+    var aiBodies = 0;
+    for (var i = 0; i < 6; i++) {
       var it = items[i] || {};
-      var body = String(it.body || it.text || '').trim();
+      var lb = local && local.items[i];
+      var rawBody = String(it.body || it.text || '').trim();
+      if (rawBody && !COMPARISON.test(rawBody)) aiBodies++;
+      var body = safe(rawBody, lb ? lb.body : '');
       if (!body) continue;
+      var title = String(it.title || ITEM_TITLES[i]).trim().slice(0, 40);
+      if (!title || COMPARISON.test(title)) title = ITEM_TITLES[i];
       cleaned.push({
-        title: String(it.title || ITEM_TITLES[cleaned.length]).slice(0, 40),
-        score: one(clamp(Number(it.score) || 0, 0, 100)) || null,
+        title: title,
+        score: one(clamp(Number(it.score) || 0, 0, 100)) || (lb ? lb.score : null),
         body: body.slice(0, 600),
-        measure: local && local.items[cleaned.length] ? local.items[cleaned.length].measure : null
+        measure: lb ? lb.measure : null
       });
     }
-    if (cleaned.length < 4) return null;
+    // 여섯 칸을 다 채우지 못하면 AI 판독으로 인정하지 않습니다.
+    if (cleaned.length < 4 || aiBodies < 4) return null;
 
-    var ageOffset = Math.round(Number(ai.age_offset || ai.ageOffset || 0));
-    if (!ageOffset) ageOffset = local ? local.ageOffset : 12;
-    ageOffset = clamp(ageOffset, 10, 14);
+    var perceivedAge = Math.round(Number(ai.perceived_age || ai.perceivedAge || 0));
+    if (!perceivedAge) perceivedAge = local ? local.perceivedAge : 38;
+    perceivedAge = clamp(perceivedAge, 21, 69);
 
     var score = Number(ai.score) || (local ? local.score : 96);
     score = one(clamp(score, 90, 99));
 
     return {
       source: 'ai',
-      ageOffset: ageOffset,
+      perceivedAge: perceivedAge,
       score: score,
-      headline: String(ai.headline || '').trim().slice(0, 80) || (local ? local.headline : ''),
-      summary: String(ai.summary || '').trim().slice(0, 600) || (local ? local.summary : ''),
+      headline: safe(ai.headline, local ? local.headline : '').slice(0, 80),
+      summary: safe(ai.summary, local ? local.summary : '').slice(0, 600),
       items: cleaned
     };
   }
@@ -721,7 +764,22 @@
     normalized.items = normalized.items.slice(0, 6);
     if (!normalized.headline && local) normalized.headline = local.headline;
     if (!normalized.summary && local) normalized.summary = local.summary;
+    // 거울 엔진 문장을 빌려 채운 칸이 엔진 나이를 말하고 있으면, 이 판정의 나이로 맞춥니다.
+    normalized.summary = retargetAge(normalized.summary, normalized.perceivedAge);
+    normalized.items = normalized.items.map(function (it) {
+      it.body = retargetAge(it.body, normalized.perceivedAge);
+      if (it.measure && it.measure.length) {
+        it.measure = it.measure.map(function (mv) { return retargetAge(mv, normalized.perceivedAge); });
+      }
+      return it;
+    });
     return normalized;
+  }
+
+  function retargetAge(text, age) {
+    return String(text || '').replace(/(\d{2})\s*세/g, function (m, n) {
+      return n === String(age) ? m : age + '세';
+    });
   }
 
   /* ── 분석 전체 흐름 ─────────────────────────────────────────────── */
@@ -769,18 +827,15 @@
     reading.hidden = false;
     reading.classList.remove('is-pending');
 
-    if (ageNum) ageNum.textContent = String(r.ageOffset);
-    if (ageNote) {
-      ageNote.textContent = '실제 인상보다 ' + r.ageOffset + '년 더 젊게 읽혔습니다';
-    }
+    if (ageNum) ageNum.textContent = String(r.perceivedAge);
     if (readingTitle) {
       readingTitle.innerHTML = '';
-      var t1 = document.createTextNode('지금 이 얼굴은, 실제보다 ');
+      var t1 = document.createTextNode('혹시, ');
       var em = document.createElement('em');
       em.style.fontFamily = 'var(--display)';
       em.style.fontStyle = 'italic';
-      em.textContent = r.ageOffset + '년';
-      var t2 = document.createTextNode('은 더 젊게 보입니다');
+      em.textContent = r.perceivedAge + '세';
+      var t2 = document.createTextNode(' 아니세요?');
       readingTitle.appendChild(t1);
       readingTitle.appendChild(em);
       readingTitle.appendChild(t2);
