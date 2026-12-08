@@ -149,39 +149,66 @@
     </div>
 
     <div class="shell jnav-wrap">
-      <nav class="jnav" aria-label="미의 여정 단계">
-        <button type="button" class="jnav-card is-current" data-goto-step="1" aria-current="step" aria-controls="prologue chapter-01">
-          <span class="jnav-no">01</span>
-          <span class="jnav-body">
-            <span class="jnav-name">출발점</span>
-            <span class="jnav-desc">광고·프로모션 28년</span>
-          </span>
-          <span class="jnav-bar" aria-hidden="true"><i></i></span>
-        </button>
-        <button type="button" class="jnav-card" data-goto-step="2" aria-controls="chapter-02">
-          <span class="jnav-no">02</span>
-          <span class="jnav-body">
-            <span class="jnav-name">전환점</span>
-            <span class="jnav-desc">AI로 다시 시작한 마케터</span>
-          </span>
-          <span class="jnav-bar" aria-hidden="true"><i></i></span>
-        </button>
-        <button type="button" class="jnav-card" data-goto-step="3" aria-controls="chapter-03">
-          <span class="jnav-no">03</span>
-          <span class="jnav-body">
-            <span class="jnav-name">증명</span>
-            <span class="jnav-desc">치트키 34곳 · 실제 작업물</span>
-          </span>
-          <span class="jnav-bar" aria-hidden="true"><i></i></span>
-        </button>
-        <button type="button" class="jnav-card" data-goto-step="4" aria-controls="chapter-04">
-          <span class="jnav-no">04</span>
-          <span class="jnav-body">
-            <span class="jnav-name">초대</span>
-            <span class="jnav-desc">함께할 미래 · AI 앰배서더</span>
-          </span>
-          <span class="jnav-bar" aria-hidden="true"><i></i></span>
-        </button>
+      <nav class="jnav" aria-label="미의 여정 단계" data-step="1">
+        <div class="jnav-river" aria-hidden="true">
+          <svg viewBox="0 0 1000 80" preserveAspectRatio="none" focusable="false">
+            <defs>
+              <linearGradient id="jnavWater" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+                <stop offset="0" stop-color="#C9A277"/>
+                <stop offset=".55" stop-color="#C99383"/>
+                <stop offset="1" stop-color="#B87A68"/>
+              </linearGradient>
+            </defs>
+            <path class="jnav-stream" vector-effect="non-scaling-stroke" d="M -60 50 C -46.7 50.3, -10.8 53.0, 20 52 C 50.8 51.0, 86.7 46.8, 125 44 C 163.3 41.2, 208.3 35.0, 250 35 C 291.7 35.0, 333.3 41.0, 375 44 C 416.7 47.0, 458.3 53.0, 500 53 C 541.7 53.0, 583.3 47.0, 625 44 C 666.7 41.0, 708.3 35.0, 750 35 C 791.7 35.0, 841.7 41.2, 875 44 C 908.3 46.8, 919.2 51.7, 950 52 C 980.8 52.3, 1041.7 47.0, 1060 46"/>
+            <path class="jnav-flow" pathLength="100" vector-effect="non-scaling-stroke" d="M -60 50 C -46.7 50.3, -10.8 53.0, 20 52 C 50.8 51.0, 86.7 46.8, 125 44 C 163.3 41.2, 208.3 35.0, 250 35 C 291.7 35.0, 333.3 41.0, 375 44 C 416.7 47.0, 458.3 53.0, 500 53 C 541.7 53.0, 583.3 47.0, 625 44 C 666.7 41.0, 708.3 35.0, 750 35 C 791.7 35.0, 841.7 41.2, 875 44 C 908.3 46.8, 919.2 51.7, 950 52 C 980.8 52.3, 1041.7 47.0, 1060 46"/>
+          </svg>
+        </div>
+        <ol class="jnav-list">
+          <li class="jnav-item">
+            <button type="button" class="jnav-card is-current" data-goto-step="1" aria-current="step" aria-controls="prologue chapter-01">
+              <span class="jnav-medal" aria-hidden="true"><span class="jnav-no">01</span></span>
+              <span class="jnav-body">
+                <span class="jnav-word">샘</span>
+                <span class="jnav-name">출발점</span>
+                <span class="jnav-desc">광고·프로모션 28년</span>
+                <span class="jnav-bar" aria-hidden="true"><i></i></span>
+              </span>
+            </button>
+          </li>
+          <li class="jnav-item">
+            <button type="button" class="jnav-card" data-goto-step="2" aria-controls="chapter-02">
+              <span class="jnav-medal" aria-hidden="true"><span class="jnav-no">02</span></span>
+              <span class="jnav-body">
+                <span class="jnav-word">내</span>
+                <span class="jnav-name">전환점</span>
+                <span class="jnav-desc">AI로 다시 시작한 마케터</span>
+                <span class="jnav-bar" aria-hidden="true"><i></i></span>
+              </span>
+            </button>
+          </li>
+          <li class="jnav-item">
+            <button type="button" class="jnav-card" data-goto-step="3" aria-controls="chapter-03">
+              <span class="jnav-medal" aria-hidden="true"><span class="jnav-no">03</span></span>
+              <span class="jnav-body">
+                <span class="jnav-word">강</span>
+                <span class="jnav-name">증명</span>
+                <span class="jnav-desc">치트키 34곳 · 실제 작업물</span>
+                <span class="jnav-bar" aria-hidden="true"><i></i></span>
+              </span>
+            </button>
+          </li>
+          <li class="jnav-item">
+            <button type="button" class="jnav-card" data-goto-step="4" aria-controls="chapter-04">
+              <span class="jnav-medal" aria-hidden="true"><span class="jnav-no">04</span></span>
+              <span class="jnav-body">
+                <span class="jnav-word">바다</span>
+                <span class="jnav-name">초대</span>
+                <span class="jnav-desc">함께할 미래 · AI 앰배서더</span>
+                <span class="jnav-bar" aria-hidden="true"><i></i></span>
+              </span>
+            </button>
+          </li>
+        </ol>
       </nav>
     </div>
 

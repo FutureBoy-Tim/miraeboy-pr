@@ -30,6 +30,7 @@
   var labelEl = document.getElementById('jstep-label');
   var jstage = document.getElementById('jstage');
   var journey = document.getElementById('journey');
+  var jnav = document.querySelector('.jnav');
 
   if (!panels.length) return;
 
@@ -64,6 +65,7 @@
       a.classList.toggle('is-current', Number(a.getAttribute('data-goto-step')) === n);
     });
 
+    if (jnav) jnav.setAttribute('data-step', String(n));
     if (nowEl) nowEl.textContent = pad(n);
     if (labelEl) labelEl.textContent = STEPS[n];
 

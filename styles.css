@@ -1730,64 +1730,159 @@ body.stage-locked .amb{display:none!important}
   color:var(--muted);
   margin-bottom:0;
 }
-.journey-lede b{color:var(--ink);font-weight:600}
+.journey-lede b{color:var(--ink);font-weight:600;white-space:nowrap}
 
-.jnav-wrap{margin-top:clamp(26px,3.4vw,38px)}
+.jnav-wrap{margin-top:clamp(30px,4vw,50px)}
 .jnav{
+  position:relative;
+  --jmedal-w:46px;
+  --jmedal-h:60px;
+  --jriver-y:59px;   /* 아치 밑동에서 물줄기가 지나는 높이 */
+}
+
+/* 흐르는 물줄기 — 샘에서 바다로 이어지는 가는 선 */
+.jnav-river{
+  position:absolute;
+  left:0;right:0;
+  top:calc(var(--jriver-y) - 44px);
+  height:80px;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+  -webkit-mask:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+  mask:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+}
+.jnav-river svg{display:block;width:100%;height:100%}
+.jnav-stream{fill:none;stroke:rgba(154,95,78,.18);stroke-width:1}
+.jnav-flow{
+  fill:none;
+  stroke:url(#jnavWater);
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-dasharray:0 100;
+  opacity:0;
+  transition:stroke-dasharray .7s var(--ease),opacity .4s var(--ease);
+}
+.jnav[data-step="2"] .jnav-flow{stroke-dasharray:39 100;opacity:1}
+.jnav[data-step="3"] .jnav-flow{stroke-dasharray:62 100;opacity:1}
+.jnav[data-step="4"] .jnav-flow{stroke-dasharray:100 100;opacity:1}
+
+.jnav-list{
+  position:relative;
+  z-index:1;
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:12px;
+  gap:clamp(10px,2vw,26px);
+  margin:0;
+  padding:0;
+  list-style:none;
 }
+.jnav-item{display:flex}
+
+/* 단계 노드 */
 .jnav-card{
   position:relative;
   display:flex;
   flex-direction:column;
-  gap:10px;
-  padding:18px 18px 24px;
-  text-align:left;
-  border:1px solid var(--line);
-  border-radius:14px;
-  background:rgba(255,253,251,.8);
-  cursor:pointer;
+  align-items:center;
+  width:100%;
+  padding:0;
+  border:0;
+  background:none;
+  text-align:center;
   font-family:inherit;
-  transition:transform .22s var(--ease),border-color .22s var(--ease),
-    background-color .22s var(--ease),box-shadow .22s var(--ease),color .22s var(--ease);
+  cursor:pointer;
 }
-.jnav-card:hover{
-  transform:translateY(-2px);
-  border-color:var(--rose-soft);
-  box-shadow:0 16px 30px -24px rgba(92,58,47,.5);
+.jnav-card:focus-visible{outline:2px solid var(--rose-deep);outline-offset:8px;border-radius:6px}
+
+/* 아치 메달리온 */
+.jnav-medal{
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  width:var(--jmedal-w);
+  height:var(--jmedal-h);
+  padding-top:13px;
+  border:1px solid rgba(26,24,23,.16);
+  border-bottom:0;
+  border-radius:calc(var(--jmedal-w)/2) calc(var(--jmedal-w)/2) 0 0;
+  background:transparent;
+  transition:border-color .35s var(--ease),transform .35s var(--ease),background-color .35s var(--ease);
+}
+.jnav-medal::before{
+  content:"";
+  position:absolute;
+  inset:-5px;
+  border:1px solid rgba(201,162,119,0);
+  border-bottom:0;
+  border-radius:calc(var(--jmedal-w)/2 + 5px) calc(var(--jmedal-w)/2 + 5px) 0 0;
+  transition:border-color .35s var(--ease);
+  pointer-events:none;
+}
+.jnav-medal::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:62%;
+  width:132px;
+  height:104px;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(closest-side,rgba(227,195,168,.22),rgba(227,195,168,0));
+  opacity:0;
+  transition:opacity .5s var(--ease);
+  pointer-events:none;
+  z-index:-1;
 }
 .jnav-no{
   font-family:var(--display);
-  font-size:13px;
-  font-weight:600;
-  letter-spacing:.16em;
-  color:var(--rose-deep);
+  font-size:12.5px;
+  font-weight:500;
+  letter-spacing:.14em;
   line-height:1;
+  color:var(--muted);
+  transition:color .35s var(--ease),font-weight .35s var(--ease);
 }
-.jnav-body{display:flex;flex-direction:column;gap:5px}
-.jnav-name{
+.jnav-body{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  width:100%;
+}
+.jnav-word{
+  margin-top:16px;
   font-family:var(--display-kr);
-  font-size:1.18rem;
+  font-size:clamp(1.35rem,2.1vw,1.8rem);
+  font-weight:400;
+  line-height:1.12;
+  letter-spacing:.05em;
+  color:rgba(154,95,78,.62);
+  transition:color .35s var(--ease),letter-spacing .35s var(--ease);
+}
+.jnav-name{
+  margin-top:9px;
+  font-size:11px;
   font-weight:600;
-  letter-spacing:-0.01em;
-  color:var(--ink);
-  line-height:1.3;
+  letter-spacing:.24em;
+  color:rgba(26,24,23,.55);
+  line-height:1.4;
+  transition:color .35s var(--ease);
 }
 .jnav-desc{
+  margin-top:8px;
+  max-width:15em;
+  min-height:3.2em;
   font-size:11.5px;
-  line-height:1.55;
+  line-height:1.6;
   color:var(--muted);
+  transition:color .35s var(--ease);
 }
 .jnav-bar{
-  position:absolute;
-  left:18px;
-  right:18px;
-  bottom:14px;
-  height:2px;
-  border-radius:2px;
-  background:var(--line);
+  margin-top:14px;
+  width:min(120px,100%);
+  height:1px;
+  background:rgba(26,24,23,.10);
   overflow:hidden;
 }
 .jnav-bar i{
@@ -1795,19 +1890,26 @@ body.stage-locked .amb{display:none!important}
   width:0;
   height:100%;
   background:linear-gradient(90deg,var(--rose),var(--gold));
-  transition:width .45s var(--ease);
+  transition:width .55s var(--ease);
 }
-.jnav-card.is-current{
-  background:var(--ink);
-  border-color:var(--ink);
-  color:var(--paper);
-  box-shadow:0 22px 40px -28px rgba(26,24,23,.9);
+
+/* 호버 */
+.jnav-card:hover .jnav-medal{border-color:var(--rose-soft);transform:translateY(-2px)}
+.jnav-card:hover .jnav-word{color:var(--rose-deep)}
+.jnav-card:hover .jnav-desc{color:var(--ink-2)}
+
+/* 지금 보고 있는 단계 — 은은한 샴페인 링과 하단 세선 */
+.jnav-card.is-current .jnav-medal::after{opacity:1}
+.jnav-card.is-current .jnav-medal{
+  border-color:var(--gold);
+  background:linear-gradient(180deg,rgba(227,195,168,.04) 0%,rgba(227,195,168,.20) 62%,rgba(227,195,168,0) 100%);
 }
-.jnav-card.is-current:hover{transform:none;border-color:var(--ink)}
-.jnav-card.is-current .jnav-no{color:var(--champagne)}
-.jnav-card.is-current .jnav-name{color:var(--paper)}
-.jnav-card.is-current .jnav-desc{color:rgba(250,247,242,.62)}
-.jnav-card.is-current .jnav-bar{background:rgba(250,247,242,.18)}
+.jnav-card.is-current .jnav-medal::before{border-color:rgba(201,162,119,.5)}
+.jnav-card.is-current .jnav-no{color:var(--rose-deep);font-weight:600}
+.jnav-card.is-current .jnav-word{color:var(--rose-deep);letter-spacing:.09em}
+.jnav-card.is-current .jnav-name{color:var(--ink)}
+.jnav-card.is-current .jnav-desc{color:var(--ink-2)}
+.jnav-card.is-current .jnav-bar{background:rgba(201,162,119,.22)}
 .jnav-card.is-current .jnav-bar i{width:100%}
 
 /* 단계 패널 */
@@ -1882,17 +1984,50 @@ body.stage-locked .amb{display:none!important}
 }
 .cta-ask:hover{background:rgba(250,247,242,.12);border-color:rgba(250,247,242,.6)}
 
+/* 폴드·태블릿(≈720–960): 네 단계를 한 줄로 압축 */
 @media (max-width:960px){
-  .jnav{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .jnav{--jmedal-w:40px;--jmedal-h:52px;--jriver-y:51px}
+  .jnav-list{gap:12px}
+  .jnav-medal{padding-top:11px}
+  .jnav-no{font-size:11.5px}
+  .jnav-word{margin-top:13px;font-size:1.22rem}
+  .jnav-name{margin-top:7px;font-size:10px;letter-spacing:.2em}
+  .jnav-desc{margin-top:6px;min-height:3.4em;font-size:10.5px;line-height:1.55}
+  .jnav-bar{margin-top:12px;width:88px}
 }
-@media (max-width:760px){
+
+/* 모바일: 세로 에디토리얼 타임라인 */
+@media (max-width:719px){
   .journey{padding-top:44px}
   .journey-lede{font-size:13.5px}
-  .jnav-card{padding:14px 14px 22px;border-radius:12px}
-  .jnav-name{font-size:1.05rem}
-  .jnav-desc{font-size:11px}
+  .jnav{--jmedal-w:44px;--jmedal-h:58px}
+  .jnav-river{display:none}
+  .jnav-list{display:block}
+  .jnav-item{position:relative;display:block}
+  .jnav-item + .jnav-item{margin-top:24px}
+  .jnav-item:not(:last-child)::after{
+    content:"";
+    position:absolute;
+    left:calc(var(--jmedal-w)/2);
+    top:calc(var(--jmedal-h) - 10px);
+    height:calc(100% - var(--jmedal-h) + 44px);
+    width:1px;
+    background:linear-gradient(180deg,rgba(201,162,119,.55),rgba(184,122,104,.30));
+    z-index:0;
+  }
+  .jnav[data-step="2"] .jnav-item:nth-child(-n+1)::after,
+  .jnav[data-step="3"] .jnav-item:nth-child(-n+2)::after,
+  .jnav[data-step="4"] .jnav-item:nth-child(-n+3)::after{
+    background:linear-gradient(180deg,#C9A277,#B87A68);
+  }
+  .jnav-card{flex-direction:row;align-items:flex-start;gap:18px;text-align:left}
+  .jnav-medal{flex:none;padding-top:12px}
   .jnav-no{font-size:12px}
-  .jnav-bar{left:14px;right:14px;bottom:12px}
+  .jnav-body{align-items:flex-start}
+  .jnav-word{margin-top:1px;font-size:1.5rem}
+  .jnav-name{margin-top:5px;font-size:10.5px;letter-spacing:.22em}
+  .jnav-desc{margin-top:7px;max-width:22em;min-height:0;font-size:12px}
+  .jnav-bar{margin-top:11px;width:64px}
   .jstep-nav{padding-top:26px;flex-wrap:wrap;gap:10px;justify-content:center}
   .jstep-count{order:-1;flex:1 0 100%;text-align:center;margin-bottom:4px}
   .jstep-btn{flex:1 1 auto;justify-content:center;padding:11px 16px}
