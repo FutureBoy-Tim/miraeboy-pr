@@ -842,6 +842,8 @@
               var b = document.createElement('b');
               b.textContent = '측정 ';
               span.appendChild(b);
+            } else {
+              span.className = 'measure-sep';
             }
             span.appendChild(document.createTextNode(mv));
             ms.appendChild(span);

@@ -877,6 +877,7 @@ body.mirror-page{
   gap:4px 12px;
 }
 .ritem-measure b{font-weight:600;color:var(--rose-deep)}
+.ritem-measure .measure-sep::before{content:"·";margin-right:8px;color:#C6B9B0}
 
 /* CTA */
 .reading-cta{
