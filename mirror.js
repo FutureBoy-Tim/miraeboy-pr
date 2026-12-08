@@ -463,17 +463,17 @@
   function pts(x, lo, hi) { return lo + clamp(x, 0, 1) * (hi - lo); }
 
   /* 추정 나이 → 인상 연령.
-     캔버스 지표로 실제 나이를 먼저 가늠하고(32~52세), 거기서 10~13세를 낮춰
+     캔버스 지표로 실제 나이를 먼저 가늠하고(30~60세), 거기서 10~13세를 낮춰
      이 사진만의 인상 연령(21~42세)을 정합니다. 화면에는 이 한 숫자만 나갑니다. */
   function estimateAge(m, rnd) {
-    var youth = m.glow * 0.34 +
-                m.even * 0.22 +
-                m.vitality * 0.18 +
-                m.symmetry * 0.14 +
-                clamp(m.eyes / 38, 0, 1) * 0.12 -
-                clamp((m.texture - 3) / 9, 0, 1) * 0.18;
-    youth = clamp(youth, 0, 1);
-    var estimate = Math.round(32 + (1 - youth) * 20);
+    var signal =
+      clamp((m.texture - 6) / 22, 0, 1) * 0.34 +   // 결이 거친 정도
+      (1 - m.glow) * 0.20 +                          // 광이 적은 정도
+      (1 - m.vitality) * 0.20 +                      // 혈색·생기가 적은 정도
+      (1 - m.symmetry) * 0.14 +                      // 좌우가 어긋난 정도
+      (1 - clamp(m.eyes / 40, 0, 1)) * 0.12;         // 눈가 대비가 약한 정도
+    signal = clamp(signal, 0, 1);
+    var estimate = Math.round(30 + signal * 30);
     var offset = 10 + Math.floor(rnd() * 4);
     return { estimate: estimate, perceived: clamp(estimate - offset, 21, 42) };
   }
